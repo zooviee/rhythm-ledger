@@ -1,6 +1,6 @@
 # Rhythm Ledger
 
-A private, hour-by-hour daily tracker. Log 24 hours a day, see a daily summary with average ratings, and a dashboard of when you're most productive and what you spend time on. Each month is archived automatically and a fresh month starts.
+A private, hour-by-hour daily tracker with a weekly timetable. Log 24 hours a day, see a daily summary with average ratings, and a dashboard of when you're most productive and what you spend time on. Each month is archived automatically and a fresh month starts.
 
 - **Website:** hosted free on GitHub Pages.
 - **Data:** stored in your own Supabase database, behind your login. This repository only holds the website's code. None of your entries are stored here.
@@ -31,6 +31,7 @@ Open the site, choose **Create your account**, and confirm the email Supabase se
 | File | What it is |
 |---|---|
 | `index.html` | The whole app: Daily Log, Summary, Dashboard, Archive |
+| `plan-default.js` | The suggested weekly timetable and priority groups (your edits in the Plan tab override it) |
 | `config.js` | Your Supabase URL and anon key |
 | `schema.sql` | Database tables and access rules |
 | `sw.js`, `manifest.webmanifest`, `icon*` | Offline support and the home-screen app icon |

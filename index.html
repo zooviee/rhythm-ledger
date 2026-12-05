@@ -136,6 +136,46 @@ table.acts-t td.hrs{font-family:var(--f-mono);text-align:right;white-space:nowra
 .mute{color:var(--muted)}
 .num{font-family:var(--f-mono);text-align:right}
 .stack{display:flex;height:10px;border-radius:3px;overflow:hidden;min-width:120px;background:var(--surface-2)}
+/* plan + review */
+.planline{display:block;font-size:12px;color:var(--muted);margin:0 0 3px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.planline b{font-weight:600;color:var(--fg)}
+.planline.off b{color:var(--c-non)}
+.planline.on b{color:var(--c-prod)}
+.nowcard{display:grid;gap:2px;padding:12px 14px;border-radius:var(--r);background:var(--accent-soft);margin-bottom:14px}
+.nowcard b{font:600 16px var(--f-display);color:var(--accent)}
+.nowcard span{font-size:13px;max-width:80ch}
+.weekgrid{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px}
+.weekgrid table{min-width:760px;table-layout:fixed}
+.weekgrid th,.weekgrid td{padding:0;border-bottom:1px solid var(--surface)}
+.weekgrid th{padding:8px 6px;text-align:center}
+.weekgrid th.cur{color:var(--accent)}
+.weekgrid td.h{font:11px var(--f-mono);color:var(--muted);width:52px;padding:0 6px;background:var(--surface)}
+.weekgrid button.slot{display:block;width:100%;height:24px;border:none;border-left:1px solid var(--surface);padding:0 6px;font:500 11px var(--f-body);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:var(--fg);background:var(--surface-2)}
+.weekgrid button.slot[data-cat="Productive"]{background:var(--c-prod-soft)}
+.weekgrid button.slot[data-cat="Non-productive"]{background:var(--c-non-soft)}
+.weekgrid button.slot[data-cat="Break"]{background:var(--c-break-soft)}
+.weekgrid button.slot[data-cat="Off/asleep"]{background:var(--c-off-soft);color:var(--muted)}
+.weekgrid button.slot.cont{color:transparent}
+.weekgrid button.slot.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.daychips{display:flex;gap:6px;flex-wrap:wrap}
+.daychips button{font:500 13px var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.daychips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+table.plan-t td{vertical-align:middle}
+table.plan-t td.hr{font:500 13px var(--f-mono);white-space:nowrap;width:64px}
+table.plan-t tr.sel td{background:var(--accent-soft)}
+table.prio td,table.prio th{padding:7px 10px}
+table.prio td.num,table.prio th.num{white-space:nowrap}
+.planstack{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.planstack>.panel:last-child{order:-1}
+table.plan-t td.fc{width:45%}
+.meter{height:8px;border-radius:3px;background:var(--surface-2);overflow:hidden;min-width:80px}
+.meter i{display:block;height:100%;background:var(--c-prod)}
+.meter i.over{background:var(--c-break)}
+.modal{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--fg) 45%,transparent);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal .box{background:var(--surface);border-radius:12px;max-width:720px;width:100%;max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:18px}
+.modal textarea{width:100%;min-height:240px;height:100%;font:12px/1.5 var(--f-mono);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:10px;resize:none}
+.modal .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.modal a.btn{text-decoration:none;display:inline-block}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:999px;font-size:13px;z-index:20;max-width:calc(100% - 32px)}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 /* sign-in */
@@ -172,6 +212,13 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--surface-2);paddi
   table.log tr.now{outline:2px solid var(--accent);outline-offset:-1px}
   table.log td{display:block;border:none;padding:0;min-width:0}
   table.log td.hr{border-left:none;padding-top:9px;background:none!important}
+  .planline{white-space:normal;margin-left:0}
+  table.plan-t thead{display:none}
+  table.plan-t,table.plan-t tbody{display:block}
+  table.plan-t tr{display:grid;grid-template-columns:56px minmax(0,1fr) minmax(0,1fr);gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}
+  table.plan-t td{display:block;border:none;padding:0;min-width:0}
+  table.plan-t td.hr{padding-top:9px;width:auto}
+  table.plan-t td.fc{grid-column:2/-1}
   table.log td.cat,table.log td.rate,table.log td.note{grid-column:1/-1}
   .rating{gap:6px}
   .rating button{flex:1;height:40px;width:auto;font-size:15px}
@@ -199,6 +246,7 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--surface-2);paddi
     <div class="brand">Rhythm Ledger <small id="monthTag"></small></div>
     <nav class="tabs" aria-label="Views" id="tabs" hidden>
       <button data-view="log">Daily Log</button>
+      <button data-view="plan">Plan</button>
       <button data-view="summary">Summary</button>
       <button data-view="dashboard">Dashboard</button>
       <button data-view="archive">Archive</button>
@@ -230,10 +278,12 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--surface-2);paddi
   <section id="view-dashboard" hidden></section>
   <section id="view-archive" hidden></section>
   <section id="view-activities" hidden></section>
+  <section id="view-plan" hidden></section>
 </main>
 <datalist id="actList"></datalist>
 
 <script src="config.js"></script>
+<script src="plan-default.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
@@ -244,7 +294,13 @@ const DEFAULT_CAT = {"Prayer":"Productive","Switch Hub Ops":"Productive","Transl
 // Starter template: edit any day, then "Save as template" to make it yours.
 const STARTER = ["Sleep","Sleep","Sleep","Sleep","Sleep","Prayer","Bible Study","Meals","French","Switch Hub Ops","Switch Hub Ops","Switch Hub Ops","Meals","Switch Hub Ops","Switch Hub Ops","Switch Hub Ops","Translink Ops","Translink Ops","Meals","Backend Engineering","Risk & AI Security","Social Interaction","Self Improvement","Sleep"];
 const WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
-const VIEWS = ["log","summary","dashboard","archive","activities"];
+const WD_LONG = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const VIEWS = ["log","plan","summary","dashboard","archive","activities"];
+// Activities introduced by the timetable (plan-default.js)
+const PLAN_ACTS = window.RL_PLAN_ACTIVITIES || {};
+Object.entries(PLAN_ACTS).forEach(([n,c])=>{ if(!ACTIVITIES.includes(n)){ ACTIVITIES.push(n); DEFAULT_CAT[n]=c; } });
+const PRIORITIES = window.RL_PRIORITIES || [];
+const DEFAULT_PLAN = window.RL_DEFAULT_PLAN || {};
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -259,7 +315,7 @@ const CUR_MONTH = () => monthOf(ymd(new Date()));
 
 const S = {
   sb:null, user:null, conn:"connecting", canWrite:true,
-  days:{}, archives:{}, template:null,
+  days:{}, archives:{}, template:null, plan:null, planDay:null, planSel:null, confirmPlanReset:false,
   date: ymd(new Date()), view:"log", month: CUR_MONTH(),
   loaded:false, rolled:false, unlocked:{}, confirmClear:false, pendingRender:false
 };
@@ -271,8 +327,30 @@ const acts = () => S.acts || DEFAULT_ACTS;
 let actMap = new Map();                       // lower-case name → activity
 function refreshActs(){
   actMap = new Map(acts().map(a=>[a.name.trim().toLowerCase(), a]));
-  $("#actList").innerHTML = acts().map(a=>`<option value="${esc(a.name)}">`).join("");
+  // activities used in your timetable are always suggested, even if they're not on your list
+  for(let wd=0; wd<7; wd++) for(const c of planOf(wd)){
+    const n=(c.activity||"").trim(), k=n.toLowerCase();
+    if(n && !actMap.has(k)) actMap.set(k,{name:n, category:c.category||DEFAULT_CAT[n]||""});
+  }
+  $("#actList").innerHTML = [...actMap.values()].map(a=>`<option value="${esc(a.name)}">`).join("");
 }
+/* ---------- timetable (plan) ---------- */
+// S.plan = {0..6: [24 x {activity, category, focus}]}; Sunday = 0. Saved with your settings, so it syncs.
+function planOf(wd){
+  const src = (S.plan && Array.isArray(S.plan[wd]) && S.plan[wd].length===24) ? S.plan[wd] : (DEFAULT_PLAN[wd] || []);
+  return Array.from({length:24},(_,h)=>{ const c=src[h]||{}; const a=c.activity||"";
+    return {activity:a, category:c.category||DEFAULT_CAT[a]||"", focus:c.focus||""}; });
+}
+const planForDate = date => planOf(parseYmd(date).getDay());
+const same = (a,b) => !!a && !!b && String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
+function adherence(day){                         // hours where what you did matches the plan
+  if(!day) return {on:0, n:0};
+  const p=planForDate(day.date); let on=0, n=0;
+  day.hours.forEach((r,h)=>{ if(!r.activity || !p[h].activity) return; n++; if(same(canon(r.activity),canon(p[h].activity))) on++; });
+  return {on, n};
+}
+function prioOf(name){ const k=String(name||"").trim().toLowerCase(); return PRIORITIES.find(p=>p.acts.some(a=>a.toLowerCase()===k)); }
+function weekStart(date){ const d=parseYmd(date); const off=(d.getDay()+6)%7; d.setDate(d.getDate()-off); return d; }   // Monday
 const canon = n => { const t=String(n||"").trim(); return actMap.get(t.toLowerCase())?.name || t; };   // "gym" → "Gym" when listed
 const catFor = n => actMap.get(String(n||"").trim().toLowerCase())?.category || "";
 refreshActs();
@@ -426,12 +504,13 @@ let pulling=false, needSettingsPush=false;
 function applySettings(v){
   S.template = Array.isArray(v?.hours) ? {hours:v.hours} : null;
   S.acts = Array.isArray(v?.activities) ? v.activities : null;
-  lsSet("settings",{hours:S.template?.hours||null, activities:S.acts});
+  S.plan = (v?.plan && typeof v.plan==="object") ? v.plan : null;
+  lsSet("settings",{hours:S.template?.hours||null, activities:S.acts, plan:S.plan});
   refreshActs();
 }
 async function pushSettings(){
   needSettingsPush=false;
-  const payload={hours:S.template?.hours||null, activities:S.acts||null};
+  const payload={hours:S.template?.hours||null, activities:S.acts||null, plan:S.plan||null};
   lsSet("settings",payload);
   if(!S.sb || !S.user || S.conn!=="ok"){ S.settingsDirty=true; lsSet("settingsDirty",true); return false; }
   const {error}=await S.sb.from("settings").upsert({user_id:S.user.id, template:payload, updated_at:new Date().toISOString()});
@@ -461,7 +540,7 @@ async function pull(){
     if(!set.error){
       const remote=set.data?.template;
       if(remote && !S.settingsDirty) applySettings(remote);
-      else if(S.settingsDirty || S.template || S.acts) needSettingsPush=true;
+      else if(S.settingsDirty || S.template || S.acts || S.plan) needSettingsPush=true;
     }
     saveLocal(); savePending();
     S.loaded=true; setConn("ok");
@@ -503,7 +582,7 @@ document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("clic
 function rerender(){
   if(!S.user) return;
   if(S.view==="log"){ const tb=document.querySelector("#view-log tbody"); if(tb && tb.contains(document.activeElement)) S.pendingRender=true; else renderLog(); }
-  else if(S.view==="activities" && $("#view-activities").contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) return;
+  else if((S.view==="activities"||S.view==="plan") && $("#view-"+S.view).contains(document.activeElement) && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   else render();
 }
 function monthOptions(){
@@ -521,6 +600,7 @@ function render(){
   else if(S.view==="summary") renderSummary();
   else if(S.view==="dashboard") renderDashboard();
   else if(S.view==="activities") renderActivities();
+  else if(S.view==="plan") renderPlan();
   else renderArchive();
 }
 
@@ -614,6 +694,85 @@ function renderActivities(){
   $("#resetYes") && ($("#resetYes").onclick=async()=>{ AM.confirmReset=false; await saveActs(DEFAULT_ACTS,"Default list restored"); renderActivities(); });
 }
 
+/* ---- Plan (weekly timetable) ---- */
+let planSaveT;
+function editPlan(wd, h, patch){
+  S.plan={...(S.plan||{})}; for(let i=0;i<7;i++) if(!Array.isArray(S.plan[i])) S.plan[i]=planOf(i);
+  S.plan[wd]=S.plan[wd].map((c,i)=>i===h?{...c,...patch}:c);
+  clearTimeout(planSaveT); planSaveT=setTimeout(async()=>{ status("Saving…"); await pushSettings(); updateSaveUi(); },700);
+}
+function renderPlan(){
+  const el=$("#view-plan");
+  const todayWd=new Date().getDay();
+  if(S.planDay==null) S.planDay=todayWd;
+  const wd=S.planDay, rows=planOf(wd);
+  const order=[1,2,3,4,5,6,0];
+  const week=order.map(i=>planOf(i));
+  // weekly hours per priority, planned vs logged this week so far
+  const ws=weekStart(ymd(new Date())), wdates=[]; for(const x=new Date(ws), t=new Date(); x<=t; x.setDate(x.getDate()+1)) wdates.push(ymd(x));
+  const allDates=[]; for(let i=0;i<7;i++){ const x=new Date(ws); x.setDate(x.getDate()+i); allDates.push(ymd(x)); }
+  const full=hoursByPrio(allDates), sofar=hoursByPrio(wdates);
+  const sleepWk=week.reduce((a,d)=>a+d.filter(c=>c.activity==="Sleep").length,0);
+  el.innerHTML=`
+  <div class="bar"><div class="grow"><span class="eyebrow">Plan · weekly timetable</span><h1>Your week, hour by hour</h1></div>
+    <span class="confirm">${S.confirmPlanReset?`<span class="mute">Replace your whole timetable with the suggested one?</span><button class="btn" id="planResetYes">Replace</button><button class="btn" id="planResetNo">Cancel</button>`:`<button class="btn" id="planReset">Restore suggested plan</button>`}</span>
+  </div>
+  <p class="mute" style="max-width:75ch;margin:0 0 14px">Tap any hour to edit it. The Daily Log shows this plan next to each hour, and <b>Prefill from plan</b> fills a day from it. Changes sync to your other devices.</p>
+  <div class="weekgrid"><table>
+    <thead><tr><th style="width:52px"></th>${order.map(i=>`<th class="${i===todayWd?"cur":""}">${WD[i]}</th>`).join("")}</tr></thead>
+    <tbody>${Array.from({length:24},(_,h)=>`<tr><td class="h">${pad(h)}</td>${order.map((i,k)=>{ const c=week[k][h]; const prev=h>0?week[k][h-1]:null; const cont=prev && same(prev.activity,c.activity);
+      return `<td><button class="slot ${cont?"cont":""} ${i===wd&&S.planSel===h?"sel":""}" data-wd="${i}" data-h="${h}" data-cat="${esc(c.category)}" title="${esc(WD_LONG[i]+" "+hrLabel(h)+" · "+(c.activity||"—")+(c.focus?" — "+c.focus:""))}">${esc(c.activity||"")}</button></td>`; }).join("")}</tr>`).join("")}</tbody>
+  </table></div>
+  <div class="planstack">
+    <div class="panel">
+      <header><h2>${WD_LONG[wd]}</h2><div class="daychips" role="group" aria-label="Day to edit">${order.map(i=>`<button data-day="${i}" aria-pressed="${i===wd}">${WD[i]}</button>`).join("")}</div></header>
+      <div class="tablebox"><table class="plan-t">
+        <thead><tr><th>Hour</th><th>Activity</th><th style="width:160px">Category</th><th>Focus</th></tr></thead>
+        <tbody>${rows.map((c,h)=>`<tr data-h="${h}" class="${S.planSel===h?"sel":""}">
+          <td class="hr">${hrLabel(h)}</td>
+          <td><input class="cell" id="pa-${h}" list="actList" value="${esc(c.activity)}" aria-label="${WD_LONG[wd]} ${hrLabel(h)} activity" autocomplete="off"></td>
+          <td><select class="cell" id="pc-${h}" aria-label="${WD_LONG[wd]} ${hrLabel(h)} category"><option value="" ${!c.category?"selected":""}>Category…</option>${CATS.map(k=>`<option ${c.category===k?"selected":""}>${k}</option>`).join("")}</select></td>
+          <td class="fc"><input class="cell" id="pf-${h}" value="${esc(c.focus)}" placeholder="What exactly to do in this hour" aria-label="${WD_LONG[wd]} ${hrLabel(h)} focus" autocomplete="off"></td>
+        </tr>`).join("")}</tbody>
+      </table></div>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="mute" style="font-size:13px">Copy ${WD_LONG[wd]} to:</span>${order.filter(i=>i!==wd).map(i=>`<button class="btn" data-copyto="${i}">${WD[i]}</button>`).join("")}</div>
+    </div>
+    <div class="panel">
+      <header><h2>Hours per priority</h2><p class="note">Planned per week · logged this week so far</p></header>
+      <div class="tablebox"><table class="prio">
+        <thead><tr><th>Priority</th><th class="num">Plan</th><th class="num">Done</th><th style="width:30%"></th></tr></thead>
+        <tbody>${PRIORITIES.map((g,i)=>{ const f=full[g.key].plan, a=sofar[g.key].actual, sp=sofar[g.key].plan; const pct=f?Math.min(100,a/f*100):0;
+          return `<tr><td>${i<6?`<span class="mute">${i+1}.</span> `:""}${esc(g.name)}</td><td class="num">${f} h</td><td class="num">${a} h</td><td><div class="meter" title="${a} of ${f} planned hours; ${sp} were due by today"><i class="${a>f?"over":""}" style="width:${pct}%"></i></div></td></tr>`; }).join("")}</tbody>
+      </table></div>
+      <p class="note">Sleep in this plan: ${sleepWk} h a week (${fmt1(sleepWk/7)} h a night).</p>
+    </div>
+  </div>`;
+
+  const select=(i,h)=>{ S.planDay=i; S.planSel=h; renderPlan(); const t=$("#pa-"+h); if(t){ t.scrollIntoView({block:"center"}); t.focus(); } };
+  el.querySelectorAll(".slot").forEach(b=>b.onclick=()=>select(+b.dataset.wd,+b.dataset.h));
+  el.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{ S.planDay=+b.dataset.day; S.planSel=null; renderPlan(); });
+  el.querySelectorAll("[data-copyto]").forEach(b=>b.onclick=async()=>{
+    const to=+b.dataset.copyto; S.plan={...(S.plan||{})}; for(let i=0;i<7;i++) if(!Array.isArray(S.plan[i])) S.plan[i]=planOf(i);
+    S.plan[to]=planOf(wd).map(c=>({...c})); await pushSettings(); renderPlan(); toast(`${WD_LONG[wd]} copied to ${WD_LONG[to]}`);
+  });
+  const tb=el.querySelector("table.plan-t tbody");
+  tb.addEventListener("change",e=>{
+    const tr=e.target.closest("tr"); if(!tr) return; const h=+tr.dataset.h, id=e.target.id;
+    if(id.startsWith("pa-")){ const a=canon(e.target.value); e.target.value=a; const c=catFor(a)||DEFAULT_CAT[a]||rows[h].category;
+      const keep=same(a,rows[h].activity); editPlan(wd,h,keep?{activity:a}:{activity:a, category:c, focus:""});
+      if(!keep){ $("#pc-"+h).value=c; $("#pf-"+h).value=""; rows[h]={...rows[h],activity:a,category:c,focus:""}; } refreshActs(); refreshGrid(); }
+    else if(id.startsWith("pc-")){ editPlan(wd,h,{category:e.target.value}); refreshGrid(); }
+    else if(id.startsWith("pf-")){ editPlan(wd,h,{focus:e.target.value.trim()}); }
+  });
+  tb.addEventListener("focusin",e=>{ const tr=e.target.closest("tr"); if(!tr) return; S.planSel=+tr.dataset.h;
+    tb.querySelectorAll("tr.sel").forEach(x=>x.classList.remove("sel")); tr.classList.add("sel");
+    el.querySelectorAll(".slot.sel").forEach(x=>x.classList.remove("sel")); el.querySelector(`.slot[data-wd="${wd}"][data-h="${S.planSel}"]`)?.classList.add("sel"); });
+  function refreshGrid(){ const p=planOf(wd); el.querySelectorAll(`.slot[data-wd="${wd}"]`).forEach(b=>{ const h=+b.dataset.h; b.textContent=p[h].activity; b.dataset.cat=p[h].category; b.classList.toggle("cont", h>0 && same(p[h-1].activity,p[h].activity)); }); }
+  $("#planReset") && ($("#planReset").onclick=()=>{ S.confirmPlanReset=true; renderPlan(); });
+  $("#planResetNo") && ($("#planResetNo").onclick=()=>{ S.confirmPlanReset=false; renderPlan(); });
+  $("#planResetYes") && ($("#planResetYes").onclick=async()=>{ S.confirmPlanReset=false; S.plan=null; refreshActs(); await pushSettings(); renderPlan(); toast("Suggested plan restored"); });
+}
+
 /* ---- Daily Log ---- */
 function renderLog(){
   const date=S.date, day=getDay(date), m=monthOf(date);
@@ -623,7 +782,10 @@ function renderLog(){
   const isToday = date===ymd(new Date());
   const nowH = new Date().getHours();
   const rows = (day||blankDay(date)).hours;
-  const tpl = templateRows();
+  const tpl = planForDate(date);
+  const wdName = WD_LONG[d.getDay()];
+  const adh = adherence(day);
+  const now = isToday ? tpl[nowH] : null, next = isToday && nowH<23 ? tpl[nowH+1] : null;
   const el = $("#view-log");
   el.innerHTML = `
   <div class="bar">
@@ -635,13 +797,15 @@ function renderLog(){
     ${isToday?"":`<button class="btn" id="toToday">Today</button>`}
   </div>
   ${S.archives[m] ? `<div class="banner"><span>${esc(monthName(m))} is archived. ${S.unlocked[m]?"Edits will update the archive summary.":"It's read-only so the monthly record stays fixed."}</span><button class="btn" id="unlock">${S.unlocked[m]?"Lock again":"Unlock to edit"}</button></div>`:""}
+  ${now&&now.activity?`<div class="nowcard"><span class="eyebrow">Now · ${hrLabel(nowH)}</span><b>${esc(now.activity)}</b>${now.focus?`<span>${esc(now.focus)}</span>`:""}${next&&next.activity?`<span class="mute">Next at ${hrLabel(nowH+1)}: ${esc(next.activity)}</span>`:""}</div>`:""}
   <div class="daystrip">
     ${CATS.map(c=>`<div class="mini" data-cat="${c}"><span class="eyebrow">${c}</span><b>${s.cats[c]} h</b></div>`).join("")}
   </div>
   <div class="bar" id="logBar">
-    <div class="grow"><span class="mute">${s.logged}/24 hours logged · average rating <b>${s.avg!=null?fmt1(s.avg):"—"}</b>${s.rated?` from ${s.rated} rated hour${s.rated>1?"s":""}`:""}</span></div>
-    ${locked?"":`<button class="btn primary" id="prefill" title="Fill empty hours from your template">Prefill day</button>
-    <button class="btn" id="saveTpl" ${s.logged?"":"disabled"} title="Use this day's activities as the prefill for future days">Save as template</button>
+    <div class="grow"><span class="mute">${stripText(s,adh)}</span></div>
+    <button class="btn primary" id="reviewDay" ${s.logged?"":"disabled"} title="Copy this day, plan vs actual, to paste into Claude for a review">Review my day</button>
+    ${locked?"":`<button class="btn" id="prefill" title="Fill empty hours from your ${wdName} timetable">Prefill from plan</button>
+    <button class="btn" id="saveTpl" ${s.logged?"":"disabled"} title="Make this day's activities your ${wdName} timetable">Save as ${WD[d.getDay()]} plan</button>
     <span class="confirm" id="clearWrap">${S.confirmClear?`<span class="mute">Clear all 24 hours?</span><button class="btn" id="clearYes">Clear</button><button class="btn" id="clearNo">Keep</button>`:`<button class="btn" id="clearDay" ${s.logged?"":"disabled"}>Clear day</button>`}</span>`}
   </div>
   <div class="tablebox logbox">
@@ -650,12 +814,12 @@ function renderLog(){
     <tbody>
     ${rows.map(r=>`<tr data-h="${r.h}" data-cat="${esc(r.category)}" class="${isToday&&r.h===nowH?"now":""}">
       <td class="hr">${hrLabel(r.h)}</td>
-      <td class="actc"><input class="cell" id="a-${r.h}" list="actList" value="${esc(r.activity)}" placeholder="${esc(tpl[r.h]?.activity||"")}" ${locked?"disabled":""} aria-label="Activity at ${hrLabel(r.h)}" autocomplete="off"></td>
+      <td class="actc">${planLine(tpl[r.h], r.activity, r.h)}<input class="cell" id="a-${r.h}" list="actList" value="${esc(r.activity)}" placeholder="${esc(tpl[r.h]?.activity||"")}" ${locked?"disabled":""} aria-label="Activity at ${hrLabel(r.h)}" autocomplete="off"></td>
       <td class="cat"><select class="cell" id="c-${r.h}" ${locked?"disabled":""} aria-label="Category at ${hrLabel(r.h)}">
         <option value="" ${!r.category?"selected":""}>Category…</option>
         ${CATS.map(c=>`<option ${r.category===c?"selected":""}>${c}</option>`).join("")}</select></td>
       <td class="rate"><div class="rating" role="group" aria-label="Rating at ${hrLabel(r.h)}">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${n}" aria-pressed="${r.rating===n}" ${locked?"disabled":""}>${n}</button>`).join("")}</div></td>
-      <td class="note"><textarea class="cell" id="n-${r.h}" rows="1" placeholder="What did you do?" ${locked?"disabled":""} aria-label="Notes at ${hrLabel(r.h)}">${esc(r.notes)}</textarea></td>
+      <td class="note"><textarea class="cell" id="n-${r.h}" rows="1" placeholder="${esc(tpl[r.h]?.focus?"Plan: "+tpl[r.h].focus:"What did you do?")}" ${locked?"disabled":""} aria-label="Notes at ${hrLabel(r.h)}">${esc(r.notes)}</textarea></td>
     </tr>`).join("")}
     </tbody>
   </table></div>`;
@@ -665,17 +829,23 @@ function renderLog(){
   $("#pickDate").onchange=e=>{ if(e.target.value){S.date=e.target.value; S.confirmClear=false; renderLog();} };
   $("#toToday") && ($("#toToday").onclick=()=>{S.date=ymd(new Date()); renderLog();});
   $("#unlock") && ($("#unlock").onclick=()=>{S.unlocked[m]=!S.unlocked[m]; renderLog();});
+  $("#reviewDay").onclick=()=>openReview(date);
   if(locked) return;
   $("#prefill").onclick=()=>{
     const dd=ensureDay(date); let n=0;
     dd.hours.forEach((r,h)=>{ if(!r.activity && tpl[h]?.activity){ r.activity=tpl[h].activity; if(!r.category) r.category=tpl[h].category||catFor(r.activity)||""; n++; } });
     if(n) scheduleSave(date);
-    renderLog(); toast(n? `Prefilled ${n} hour${n>1?"s":""}` : "Every hour already has an activity");
+    renderLog(); toast(n? `Prefilled ${n} hour${n>1?"s":""} from your ${wdName} plan` : "Every hour already has an activity");
   };
   $("#saveTpl").onclick=async()=>{
-    const hours=(getDay(date)||blankDay(date)).hours.map(r=>({activity:r.activity,category:r.category}));
-    S.template={hours};
-    toast(await pushSettings() ? "Template saved" : "Template saved on this device; it will sync later");
+    const wd=d.getDay(), cur=planOf(wd);
+    const rowsNow=(getDay(date)||blankDay(date)).hours;
+    S.plan={...(S.plan||{})}; for(let i=0;i<7;i++) if(!Array.isArray(S.plan[i])) S.plan[i]=planOf(i);
+    S.plan[wd]=rowsNow.map((r,h)=>{ const a=r.activity?canon(r.activity):cur[h].activity;
+      return {activity:a, category:r.category||catFor(a)||cur[h].category, focus:same(a,cur[h].activity)?cur[h].focus:""}; });
+    refreshActs();
+    toast(await pushSettings() ? `Saved as your ${wdName} plan` : `Saved as your ${wdName} plan on this device; it will sync later`);
+    renderLog();
   };
   $("#clearWrap").onclick=e=>{
     const id=e.target.id;
@@ -694,7 +864,7 @@ function renderLog(){
     if(e.target.id.startsWith("a-")){
       const c=canon(r.activity); if(c!==r.activity){ r.activity=c; e.target.value=c; }   // match your list's spelling
       const dc=catFor(c);
-      if(c && dc && !r.category){ r.category=dc; $("#c-"+h).value=r.category; tr.dataset.cat=r.category; }
+      if(c && dc && r.category!==dc){ r.category=dc; $("#c-"+h).value=r.category; tr.dataset.cat=r.category; }   // new activity → its default category
       scheduleSave(date); refreshStrip();
     } else if(e.target.id.startsWith("c-")){ r.category=e.target.value; tr.dataset.cat=r.category; scheduleSave(date); refreshStrip(); }
   });
@@ -709,13 +879,98 @@ function renderLog(){
   el.querySelectorAll("textarea.cell").forEach(autoGrow);
 }
 function autoGrow(t){ t.style.height="auto"; t.style.height=Math.min(t.scrollHeight,240)+"px"; }
+function stripText(s,adh){
+  return `${s.logged}/24 hours logged · average rating <b>${s.avg!=null?fmt1(s.avg):"—"}</b>${s.rated?` from ${s.rated} rated hour${s.rated>1?"s":""}`:""}${adh.n?` · on plan <b>${adh.on}/${adh.n}</b> (${Math.round(adh.on/adh.n*100)}%)`:""}`;
+}
+function planLine(p, actual, h){
+  if(!p || !p.activity) return "";
+  const st = !actual ? "" : same(canon(actual),canon(p.activity)) ? "on" : "off";
+  return `<span class="planline ${st}" id="pl-${h}" title="${esc(p.focus||p.activity)}">Plan: <b>${esc(p.activity)}</b>${st==="off"?" · off plan":""}</span>`;
+}
 function refreshStrip(){
-  const s=summarizeDay(getDay(S.date));
+  const day=getDay(S.date), s=summarizeDay(day);
   document.querySelectorAll("#view-log .mini").forEach(m=>m.querySelector("b").textContent=s.cats[m.dataset.cat]+" h");
   const g=document.querySelector("#logBar .grow span");
-  if(g) g.innerHTML=`${s.logged}/24 hours logged · average rating <b>${s.avg!=null?fmt1(s.avg):"—"}</b>${s.rated?` from ${s.rated} rated hour${s.rated>1?"s":""}`:""}`;
+  if(g) g.innerHTML=stripText(s,adherence(day));
+  const tpl=planForDate(S.date);
+  (day?.hours||[]).forEach((r,h)=>{ const el=$("#pl-"+h); if(el) el.outerHTML=planLine(tpl[h],r.activity,h); });
   const st=$("#saveTpl"); if(st) st.disabled=!s.logged;
+  const rv=$("#reviewDay"); if(rv) rv.disabled=!s.logged;
   const cd=$("#clearDay"); if(cd) cd.disabled=!s.logged;
+}
+
+/* ---- Review my day ---- */
+function hoursByPrio(dates){                     // {key: {plan, actual}} across the given dates
+  const out={}; PRIORITIES.forEach(p=>out[p.key]={plan:0,actual:0});
+  for(const date of dates){
+    const p=planForDate(date), day=getDay(date);
+    p.forEach((c,h)=>{ const g=prioOf(c.activity); if(g) out[g.key].plan++; });
+    (day?.hours||[]).forEach(r=>{ const g=prioOf(canon(r.activity)); if(g) out[g.key].actual++; });
+  }
+  return out;
+}
+function reviewText(date){
+  const day=getDay(date)||blankDay(date), s=summarizeDay(day), adh=adherence(day), p=planForDate(date);
+  const d=parseYmd(date);
+  const ws=weekStart(date), wdates=[]; for(const x=new Date(ws); x<=d; x.setDate(x.getDate()+1)) wdates.push(ymd(x));
+  const today=hoursByPrio([date]), week=hoursByPrio(wdates);
+  const clean = t => String(t||"").replace(/\s+/g," ").trim();
+  const lines=[];
+  lines.push(`Please review my day. Here is my Rhythm Ledger log (hour-by-hour plan vs what I actually did).`);
+  lines.push(``);
+  lines.push(`MY GOALS, in priority order:`);
+  lines.push(`1. Payments infrastructure: cross-border operations, compliance, backend and data development`);
+  lines.push(`2. ML/AI model development, data and AI governance`);
+  lines.push(`3. Job search and interview prep for mid-size and tier-1 organisations`);
+  lines.push(`4. French`);
+  lines.push(`5. Deep research on financial services and where it goes in the next 5–10 years`);
+  lines.push(`6. General knowledge: philosophy, economics, health, religion, politics`);
+  lines.push(`Overall aim: become exceptionally knowledgeable and articulate, apply it in daily life, and turn it into income.`);
+  lines.push(``);
+  lines.push(`DATE: ${d.toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}`);
+  lines.push(`AT A GLANCE: ${s.logged}/24 h logged · Productive ${s.cats["Productive"]} h · Non-productive ${s.cats["Non-productive"]} h · Break ${s.cats["Break"]} h · Off/asleep ${s.cats["Off/asleep"]} h · average rating ${s.avg!=null?fmt1(s.avg):"n/a"}/5 · on plan ${adh.n?`${adh.on}/${adh.n} h (${Math.round(adh.on/adh.n*100)}%)`:"n/a"}`);
+  lines.push(``);
+  lines.push(`HOUR | PLANNED (focus) | ACTUAL | CATEGORY | RATING | MY NOTES`);
+  day.hours.forEach((r,h)=>{
+    const pl=p[h]; if(!r.activity && !r.notes && !pl.activity) return;
+    if(pl.activity==="Sleep" && (!r.activity || r.activity==="Sleep") && !r.notes) return;   // skip uneventful sleep
+    lines.push(`${hrLabel(h)} | ${pl.activity||"-"}${pl.focus?` (${clean(pl.focus)})`:""} | ${r.activity||"(not logged)"} | ${r.category||"-"} | ${r.rating||"-"} | ${clean(r.notes)||"-"}`);
+  });
+  const sleepPlanned=p.filter(c=>c.activity==="Sleep").length;
+  lines.push(`(Sleep hours that went to plan are left out. Planned sleep: ${sleepPlanned} h.)`);
+  lines.push(``);
+  lines.push(`PRIORITY HOURS: today planned → actual | this week so far (from Monday) planned → actual`);
+  PRIORITIES.forEach(g=>{ const t=today[g.key], w=week[g.key]; if(!t.plan && !t.actual && !w.plan && !w.actual) return;
+    lines.push(`- ${g.name}: ${t.plan} → ${t.actual} | ${w.plan} → ${w.actual}`); });
+  lines.push(``);
+  lines.push(`Please give me:`);
+  lines.push(`1. A straight verdict on the day (no flattery): what went well, what slipped, and the likely cause based on my notes.`);
+  lines.push(`2. Whether my time matched my priorities today and this week, and where I'm drifting.`);
+  lines.push(`3. The one change that would most improve tomorrow.`);
+  lines.push(`4. Two or three questions that test what I studied today (from my notes), so I practise explaining it.`);
+  lines.push(`5. One way to apply something I learned today, at work or to make money.`);
+  return lines.join("\n");
+}
+function openReview(date){
+  const txt=reviewText(date);
+  const m=document.createElement("div"); m.className="modal"; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-label","Review my day");
+  m.innerHTML=`<div class="box">
+    <div><span class="eyebrow">Review my day</span><h2>Copy this, then paste it into Claude</h2><p class="mute" style="margin:4px 0 0;font-size:13px">It holds your plan vs actual, ratings, notes and priority hours for the day and week. Nothing is sent anywhere until you paste it.</p></div>
+    <textarea id="reviewTxt" readonly aria-label="Day review text">${esc(txt)}</textarea>
+    <div class="row"><button class="btn primary" id="copyReview">Copy</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a><span style="flex:1"></span><button class="btn" id="closeReview">Close</button></div>
+  </div>`;
+  document.body.appendChild(m);
+  const close=()=>{ m.remove(); document.removeEventListener("keydown",onKey); };
+  const onKey=e=>{ if(e.key==="Escape") close(); };
+  document.addEventListener("keydown",onKey);
+  m.addEventListener("click",e=>{ if(e.target===m) close(); });
+  $("#closeReview").onclick=close;
+  $("#copyReview").onclick=()=>{
+    const ta=$("#reviewTxt");
+    const fallback=()=>{ ta.focus(); ta.select(); try{ document.execCommand("copy"); toast("Copied. Now paste it into Claude"); }catch(e){ toast("Select all the text and copy it"); } };
+    if(navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(()=>toast("Copied. Now paste it into Claude"),fallback); else fallback();
+  };
+  $("#copyReview").focus();
 }
 
 /* ---- Summary ---- */
@@ -729,25 +984,27 @@ function renderSummary(){
   el.innerHTML = head+`
   <div class="legend" style="margin-bottom:10px">${CATS.map(c=>`<span><i style="background:var(${CAT_VAR[c]})"></i>${c}</span>`).join("")}</div>
   <div class="tablebox"><table>
-    <thead><tr><th>Date</th><th>Day</th><th>Split</th><th class="num">Productive</th><th class="num">Non-prod.</th><th class="num">Break</th><th class="num">Off</th><th class="num">Logged</th><th class="num">Focus %</th><th class="num">Avg rating</th><th class="num">Prod. rating</th><th>Top activity</th></tr></thead>
+    <thead><tr><th>Date</th><th>Day</th><th>Split</th><th class="num">Productive</th><th class="num">Non-prod.</th><th class="num">Break</th><th class="num">Off</th><th class="num">Logged</th><th class="num">Focus %</th><th class="num">On plan</th><th class="num">Avg rating</th><th class="num">Prod. rating</th><th>Top activity</th></tr></thead>
     <tbody>${st.days.map(d=>{ const s=summarizeDay(d); const dt=parseYmd(d.date); return `<tr>
       <td class="num" style="text-align:left"><a href="#log" data-go="${d.date}" style="color:var(--accent)">${d.date.slice(5)}</a></td>
       <td class="mute">${WD[dt.getDay()]}</td><td>${stackBar(s.cats)}</td>
       <td class="num">${s.cats["Productive"]}</td><td class="num">${s.cats["Non-productive"]}</td><td class="num">${s.cats["Break"]}</td><td class="num">${s.cats["Off/asleep"]}</td>
       <td class="num">${s.logged}/24</td><td class="num">${s.focus!=null?Math.round(s.focus*100)+"%":"—"}</td>
+      <td class="num">${(a=>a.n?Math.round(a.on/a.n*100)+"%":"—")(adherence(d))}</td>
       <td class="num"><b>${r1(s.avg)}</b></td><td class="num">${r1(s.prodAvg)}</td><td>${esc(s.top)}</td></tr>`;}).join("")}
     </tbody>
     <tfoot><tr><td colspan="3"><b>Month · ${st.n} day${st.n>1?"s":""}</b></td>
       <td class="num"><b>${tot["Productive"]}</b></td><td class="num">${tot["Non-productive"]}</td><td class="num">${tot["Break"]}</td><td class="num">${tot["Off/asleep"]}</td>
       <td class="num">${all}</td><td class="num">${aw?Math.round(tot["Productive"]/aw*100)+"%":"—"}</td>
+      <td class="num">${(()=>{ let on=0,n=0; st.days.forEach(d=>{const a=adherence(d); on+=a.on; n+=a.n;}); return n?Math.round(on/n*100)+"%":"—"; })()}</td>
       <td class="num"><b>${r1(st.avg)}</b></td><td></td><td>${esc(st.actList.find(a=>a.name!=="Sleep")?.name||"—")}</td></tr></tfoot>
   </table></div>
-  <p class="mute" style="margin-top:10px;font-size:12px">Focus % = productive hours ÷ hours awake (logged hours minus Off/asleep). Average rating counts only hours you rated.</p>`;
+  <p class="mute" style="margin-top:10px;font-size:12px">Focus % = productive hours ÷ hours awake (logged hours minus Off/asleep). On plan = logged hours where you did the activity your timetable planned. Average rating counts only hours you rated.</p>`;
   bindMonth("mSum");
   el.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault(); S.date=a.dataset.go; setView("log");}));
   $("#csvSum").onclick=()=>downloadCsv(S.month);
 }
-function emptyState(){ return `<div class="panel"><div class="empty"><h2>Nothing logged for this month yet</h2><p>Open the Daily Log, press Prefill day, and adjust each hour. Your summary and dashboard fill in as you go.</p><button class="btn primary" id="goLog">Open today's log</button></div></div>`; }
+function emptyState(){ return `<div class="panel"><div class="empty"><h2>Nothing logged for this month yet</h2><p>Open the Daily Log, press Prefill from plan, and adjust each hour to what you actually did. Your summary and dashboard fill in as you go.</p><button class="btn primary" id="goLog">Open today's log</button></div></div>`; }
 function bindEmpty(){ $("#goLog") && ($("#goLog").onclick=()=>{S.date=ymd(new Date()); setView("log");}); }
 
 /* ---- Dashboard ---- */
@@ -767,6 +1024,10 @@ function renderDashboard(){
   if(bestRated && lowRated && bestRated.name!==lowRated.name) insights.push(`You rated <b>${esc(bestRated.name)}</b> highest (${fmt1(bestRated.avg)}) and <b>${esc(lowRated.name)}</b> lowest (${fmt1(lowRated.avg)}).`);
   if(bestWd && st.n>=3) insights.push(`<b>${WD[bestWd.i]}</b> is your most productive weekday so far, averaging ${fmt1(bestWd.v)} productive hours.`);
   insights.push(`You're logging an average of ${fmt1(st.cats["Off/asleep"]/st.n)} h off/asleep and ${fmt1(st.cats["Non-productive"]/st.n)} h non-productive per day.`);
+  const ph=hoursByPrio(st.days.map(d=>d.date));
+  { let on=0,n=0; st.days.forEach(d=>{const a=adherence(d); on+=a.on; n+=a.n;}); if(n) insights.push(`You followed your timetable for <b>${Math.round(on/n*100)}%</b> of the hours you logged.`); }
+  const gaps=PRIORITIES.slice(0,6).filter(g=>ph[g.key].plan>0).map(g=>({g,r:ph[g.key].actual/ph[g.key].plan})).sort((a,b)=>a.r-b.r);
+  if(gaps[0] && gaps[0].r<0.8) insights.push(`Biggest gap against plan: <b>${esc(gaps[0].g.name)}</b>, ${ph[gaps[0].g.key].actual} of ${ph[gaps[0].g.key].plan} planned hours on the days you logged.`);
 
   el.innerHTML = head+`
   <div class="kpis">
@@ -788,6 +1049,13 @@ function renderDashboard(){
     <div class="panel"><header><h2>Activities you do most</h2><p class="note">Hours this month · avg rating</p></header>
       <div class="acts">${st.actList.slice(0,12).map(a=>`<div class="actbar"><span>${esc(a.name)}</span><div class="track"><div class="fill" style="width:${a.hrs/st.actList[0].hrs*100}%;background:var(${CAT_VAR[a.cat]||"--c-off"})"></div></div><span class="val">${a.hrs} h · ${r1(a.avg)}</span></div>`).join("")}</div></div>
     <div class="panel"><header><h2>Productive hours by weekday</h2><p class="note">Average per logged day</p></header><div id="chartWd"></div></div>
+  </div>
+  <div class="panel" style="margin-bottom:16px"><header><h2>Priorities: planned vs done</h2><p class="note">On the days you logged this month</p></header>
+    <div class="tablebox"><table class="prio">
+      <thead><tr><th>Priority</th><th class="num">Planned</th><th class="num">Done</th><th class="num">%</th><th style="width:35%"></th></tr></thead>
+      <tbody>${PRIORITIES.map((g,i)=>{ const p=ph[g.key].plan, a=ph[g.key].actual; if(!p&&!a) return ""; const pct=p?Math.round(a/p*100):null;
+        return `<tr><td>${i<6?`<span class="mute">${i+1}.</span> `:""}${esc(g.name)}</td><td class="num">${p} h</td><td class="num">${a} h</td><td class="num">${pct==null?"—":pct+"%"}</td><td><div class="meter"><i class="${a>p?"over":""}" style="width:${p?Math.min(100,a/p*100):100}%"></i></div></td></tr>`; }).join("")}</tbody>
+    </table></div>
   </div>`;
   bindMonth("mDash");
   drawDays(st); drawWd(wdAvg);
