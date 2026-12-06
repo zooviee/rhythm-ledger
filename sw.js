@@ -1,6 +1,6 @@
 // Rhythm Ledger service worker: lets the app open without a connection.
 // Your data never passes through here; Supabase requests always go to the network.
-const CACHE = "rhythm-ledger-v6";
+const CACHE = "rhythm-ledger-v7";
 const SHELL = ["./", "index.html", "config.js", "plan-default.js", "syllabus.js", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-180.png",
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
