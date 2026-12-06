@@ -1,5 +1,5 @@
 // Rhythm Ledger: suggested weekly timetable.
-// Built around: 04:00 wake, 22:00 sleep, remote 9–5 window with ~3–4 hours of actual work (Switch Hub + Translink).
+// Built around: 04:00 wake, 22:00 sleep, remote 9–5 window; Switch Hub work is concentrated 11:00–14:00.
 // Priorities, in order:
 //   1 Payments infrastructure: cross-border ops, compliance, backend & data engineering
 //   2 ML/AI development, data & AI governance
@@ -36,14 +36,14 @@
     4: "Data & AI governance: OSFI E-23 model risk, NIST AI RMF, EU AI Act, PIPEDA, data lineage and quality",
     5: "Portfolio project: build, then write up what you learned (post-ready)"
   };
-  const mid = {   // 11:00: job search most days, hands-on AI/ML on Tue/Thu
+  const mid = {   // 10:00: job search most days, hands-on AI/ML on Tue/Thu
     1: W("Job Search & Interview Prep", "Applications: 2–3 tailored applications from your target list (mid-size and tier-1); log each one"),
-    2: W("AI/ML & Governance", "Hands-on: keep building the notebook/project from 10:00"),
+    2: W("AI/ML & Governance", "Hands-on: keep building the notebook/project from 09:00"),
     3: W("Job Search & Interview Prep", "Interview prep: write 2 STAR stories + 1 technical drill (SQL, system design, payments case)"),
-    4: W("AI/ML & Governance", "Hands-on: keep building the notebook/project from 10:00"),
+    4: W("AI/ML & Governance", "Hands-on: keep building the notebook/project from 09:00"),
     5: W("Job Search & Interview Prep", "Networking: message 2 people at target firms; follow up on open applications")
   };
-  const fs = {    // 14:00 financial services research
+  const fs = {    // 15:00 financial services research
     1: "Topic of the month (stablecoins & tokenised deposits, real-time payments, open banking in Canada, AI in banking): read primary sources",
     2: "Regulators & central banks: what's changing (Bank of Canada, FINTRAC, CBN, BIS, FATF)",
     3: "Market watch: new products, funding rounds and M&A in cross-border payments; who's winning and why",
@@ -58,8 +58,8 @@
     5: W("Social Interaction", "Friday evening with people")
   };
 
-  // Work is ~3–4 hours of the 9–5 day. Work slots sit at 09:00, 13:00 and 16:00;
-  // when work runs over, swap it with a study block and log what really happened.
+  // Switch Hub work is concentrated 11:00–14:00; the rest of the 9–5 window is study.
+  // When work runs over, swap it with a study block and log what really happened.
   function weekday(d) {
     return [
       SLEEP, SLEEP, SLEEP, SLEEP,
@@ -68,14 +68,14 @@
       build[d],
       W("Exercise", "Workout. Podcast on economics, philosophy or health"),
       W("French", "Over breakfast: 30 min lesson, 20 min listening, 10 min speaking aloud"),
-      W("Switch Hub Ops", "Messages, team check-ins, the day's priority ops/reporting task"),
       W("AI/ML & Governance", ai[d]),
       mid[d],
-      W("Meals", "Lunch away from the desk + 10-minute walk"),
-      W("Translink Ops", "Translink priorities and follow-ups"),
-      W("Financial Services Research", fs[d]),
-      W("Payments Infrastructure", "Apply it: use this morning's topic at work (fix a process, write a query, report or doc for Switch Hub/Translink) and note the result"),
+      W("Switch Hub Ops", "Peak work window: the day's priority ops/reporting task first"),
+      W("Switch Hub Ops", "Team check-ins, escalations, messages"),
       W("Switch Hub Ops", "Close out: handovers, tomorrow's priorities, inbox zero"),
+      W("Meals", "Lunch away from the desk + 10-minute walk"),
+      W("Financial Services Research", fs[d]),
+      W("Payments Infrastructure", "Apply it: use this morning's topic at work (fix a process, write a query, report or doc) and note the result"),
       W("Rest", "Off screens: walk, decompress"),
       W("Meals", "Dinner with people; call family or a friend"),
       eve[d],
@@ -158,7 +158,7 @@
     { key: "P4", name: "French", acts: ["French"] },
     { key: "P5", name: "Financial services research", acts: ["Financial Services Research"] },
     { key: "P6", name: "General knowledge", acts: ["General Knowledge", "Self Improvement"] },
-    { key: "W", name: "Work (Switch Hub + Translink)", acts: ["Switch Hub Ops", "Translink Ops"] },
+    { key: "W", name: "Work", acts: ["Switch Hub Ops", "Translink Ops"] },
     { key: "F", name: "Faith", acts: ["Prayer", "Bible Study", "Church"] },
     { key: "H", name: "Health & people", acts: ["Exercise", "Social Interaction"] }
   ];
