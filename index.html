@@ -171,6 +171,27 @@ table.plan-t td.fc{width:45%}
 .meter{height:8px;border-radius:3px;background:var(--surface-2);overflow:hidden;min-width:80px}
 .meter i{display:block;height:100%;background:var(--c-prod)}
 .meter i.over{background:var(--c-break)}
+.sess{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:8px 10px;margin-bottom:6px;background:var(--surface);display:grid;gap:6px;font-size:13px}
+.sess[data-st="done"]{border-left-color:var(--c-prod);opacity:.85}
+.sess[data-st="carry"]{border-left-color:var(--c-break)}
+.sess .sh b{font-family:var(--f-mono);font-weight:500;font-size:12px;color:var(--accent)}
+.sess summary{cursor:pointer;color:var(--muted);font-size:12px}
+.sess dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:4px 10px;margin:6px 0 0}
+.sess dt{font:500 11px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-top:2px}
+.sess dd{margin:0;line-height:1.45}
+.sess .sb{display:flex;gap:6px;flex-wrap:wrap}
+.sess .sb .btn{padding:5px 10px;font-size:12px}
+.sess .sb .btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.chip{display:inline-block;font:500 11px var(--f-mono);padding:1px 7px;border-radius:999px;margin-left:4px}
+.chip.done{background:var(--c-prod-soft);color:var(--c-prod)}
+.chip.carry{background:var(--c-break-soft);color:var(--c-break)}
+.sylgrid{display:grid;gap:6px}
+.syl summary{display:grid;grid-template-columns:minmax(0,1fr) 120px 44px;gap:10px;align-items:center;cursor:pointer;padding:6px 0;border-bottom:1px solid var(--line)}
+.syl .sn{font-weight:500}
+.syl .sc{font:12px var(--f-mono);color:var(--muted);text-align:right}
+.syl ol{margin:6px 0 10px;padding-left:22px;display:grid;gap:6px;font-size:13px;max-width:90ch}
+.syl li.done b{text-decoration:line-through;color:var(--muted)}
+@media (max-width:560px){.sess dl{grid-template-columns:minmax(0,1fr)}.syl summary{grid-template-columns:minmax(0,1fr) 60px 40px}}
 .modal{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--fg) 45%,transparent);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .modal .box{background:var(--surface);border-radius:12px;max-width:720px;width:100%;max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:18px}
 .modal textarea{width:100%;min-height:240px;height:100%;font:12px/1.5 var(--f-mono);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:10px;resize:none}
@@ -284,6 +305,7 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--surface-2);paddi
 
 <script src="config.js"></script>
 <script src="plan-default.js"></script>
+<script src="syllabus.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
@@ -339,7 +361,51 @@ function refreshActs(){
 function planOf(wd){
   const src = (S.plan && Array.isArray(S.plan[wd]) && S.plan[wd].length===24) ? S.plan[wd] : (DEFAULT_PLAN[wd] || []);
   return Array.from({length:24},(_,h)=>{ const c=src[h]||{}; const a=c.activity||"";
-    return {activity:a, category:c.category||DEFAULT_CAT[a]||"", focus:c.focus||""}; });
+    return {activity:a, category:c.category||DEFAULT_CAT[a]||"", focus:c.focus||"", stream:streamOf(wd,h,c)}; });
+}
+/* ---------- syllabus queues (syllabus.js) ---------- */
+// Each study hour in the plan points at a subject queue. The Daily Log shows the next unfinished session;
+// Done / Carry over is saved on that hour (hours[h].session = {s, i, st}), so progress syncs with your days.
+const SYL = window.RL_SYLLABUS || [];
+const SYL_BY = Object.fromEntries(SYL.map(x=>[x.id,x]));
+const ACT_STREAM = {"payments infrastructure":"pay","backend engineering":"backend","data engineering":"data","ai/ml & governance":"ai","french":"french","financial services research":"fs","general knowledge":"gk"};
+function streamOf(wd,h,c){
+  if(c && Object.prototype.hasOwnProperty.call(c,"stream")) return SYL_BY[c.stream] ? c.stream : "";
+  const d=(DEFAULT_PLAN[wd]||[])[h];
+  if(d && same(d.activity,c?.activity)) return d.stream||"";
+  return ACT_STREAM[String(c?.activity||"").trim().toLowerCase()]||"";
+}
+function doneSet(sid){
+  const set=new Set();
+  for(const d of Object.values(S.days)) for(const r of d.hours) if(r.session && r.session.s===sid && r.session.st==="done") set.add(r.session.i);
+  return set;
+}
+function sessionsForDay(date){      // {h: {sid, i, st}} for every study hour of the day
+  const p=planForDate(date), day=getDay(date), out={}, used={};
+  p.forEach((c,h)=>{
+    const sid=c.stream; if(!sid) return;
+    const rec=day?.hours[h]?.session;
+    if(rec && rec.s===sid){ out[h]={sid, i:rec.i, st:rec.st}; if(rec.st==="done") (used[sid]||=new Set()).add(rec.i); return; }
+    const done=doneSet(sid), u=used[sid]||=new Set(), n=SYL_BY[sid].sessions.length;
+    let i=0; while(i<n && (done.has(i)||u.has(i))) i++;
+    if(i<n){ out[h]={sid, i, st:""}; u.add(i); } else out[h]={sid, i:-1, st:""};
+  });
+  return out;
+}
+function sessionCard(info,h,locked){
+  if(!info) return "";
+  const st=SYL_BY[info.sid];
+  if(info.i<0) return `<div class="sess"><div class="sh"><b>${esc(st.short)}</b> · all ${st.sessions.length} sessions done. Next month's sessions are coming.</div></div>`;
+  const x=st.sessions[info.i];
+  const badge=info.st==="done"?`<span class="chip done">Done</span>`:info.st==="carry"?`<span class="chip carry">Carried over</span>`:"";
+  return `<div class="sess" data-st="${info.st}" data-h="${h}">
+    <div class="sh"><b>${esc(st.short)} ${info.i+1}/${st.sessions.length}</b> · ${esc(x.t)} ${badge}</div>
+    <details${info.st==="done"?"":" open"}><summary>What to do this hour</summary>
+      <dl><dt>Recall · 5 min</dt><dd>What did the last ${esc(st.short)} session cover? From memory.</dd>
+      <dt>Learn · 30–35 min</dt><dd>${esc(x.learn)}</dd><dt>Do · 15 min</dt><dd>${esc(x.task)}</dd><dt>Output · 5–10 min</dt><dd>${esc(x.out)}</dd></dl>
+    </details>
+    ${locked?"":`<div class="sb"><button type="button" class="btn" data-sess="done" data-sid="${info.sid}" data-i="${info.i}" aria-pressed="${info.st==="done"}">✓ Done</button><button type="button" class="btn" data-sess="carry" data-sid="${info.sid}" data-i="${info.i}" aria-pressed="${info.st==="carry"}">↻ Carry over</button></div>`}
+  </div>`;
 }
 const planForDate = date => planOf(parseYmd(date).getDay());
 const same = (a,b) => !!a && !!b && String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
@@ -698,6 +764,7 @@ function renderActivities(){
 let planSaveT;
 function editPlan(wd, h, patch){
   S.plan={...(S.plan||{})}; for(let i=0;i<7;i++) if(!Array.isArray(S.plan[i])) S.plan[i]=planOf(i);
+  if(patch.activity!==undefined && !patch.hasOwnProperty("stream")) patch={...patch, stream:ACT_STREAM[String(patch.activity).trim().toLowerCase()]||""};
   S.plan[wd]=S.plan[wd].map((c,i)=>i===h?{...c,...patch}:c);
   clearTimeout(planSaveT); planSaveT=setTimeout(async()=>{ status("Saving…"); await pushSettings(); updateSaveUi(); },700);
 }
@@ -724,6 +791,13 @@ function renderPlan(){
       return `<td><button class="slot ${cont?"cont":""} ${i===wd&&S.planSel===h?"sel":""}" data-wd="${i}" data-h="${h}" data-cat="${esc(c.category)}" title="${esc(WD_LONG[i]+" "+hrLabel(h)+" · "+(c.activity||"—")+(c.focus?" — "+c.focus:""))}">${esc(c.activity||"")}</button></td>`; }).join("")}</tr>`).join("")}</tbody>
   </table></div>
   <div class="planstack">
+    <div class="panel" id="sylPanel">
+      <header><h2>Syllabus · month 1</h2><p class="note">Each hour: recall 5 min · learn 30–35 · do 15 · output 5–10. Work through each queue at your own pace.</p></header>
+      <div class="sylgrid">${SYL.map(x=>{ const done=doneSet(x.id), n=x.sessions.length; let nx=0; while(nx<n && done.has(nx)) nx++;
+        return `<details class="syl"><summary><span class="sn">${esc(x.name)}</span><span class="meter"><i style="width:${done.size/n*100}%"></i></span><span class="sc">${done.size}/${n}</span></summary>
+          <p class="mute" style="margin:6px 0">${nx<n?`Next: <b>${esc(x.sessions[nx].t)}</b>`:"All done"}</p>
+          <ol>${x.sessions.map((y,i)=>`<li class="${done.has(i)?"done":""}"><b>${esc(y.t)}</b><br><span class="mute">${esc(y.learn)}</span></li>`).join("")}</ol></details>`; }).join("")}</div>
+    </div>
     <div class="panel">
       <header><h2>${WD_LONG[wd]}</h2><div class="daychips" role="group" aria-label="Day to edit">${order.map(i=>`<button data-day="${i}" aria-pressed="${i===wd}">${WD[i]}</button>`).join("")}</div></header>
       <div class="tablebox"><table class="plan-t">
@@ -759,7 +833,7 @@ function renderPlan(){
   $("#planDo") && ($("#planDo").onclick=async()=>{
     const c=S.planConfirm; S.planConfirm=null; fullPlan();
     if(c.kind==="copy"){ S.plan[c.to]=planOf(wd).map(x=>({...x})); toast(`${WD_LONG[c.to]} now uses ${WD_LONG[wd]}'s plan`); }
-    else { S.plan[wd]=(DEFAULT_PLAN[wd]||[]).map(x=>({activity:x.activity, category:x.category||DEFAULT_CAT[x.activity]||"", focus:x.focus||""})); toast(`${WD_LONG[wd]} restored to the suggested plan`); }
+    else { S.plan[wd]=(DEFAULT_PLAN[wd]||[]).map(x=>({activity:x.activity, category:x.category||DEFAULT_CAT[x.activity]||"", focus:x.focus||"", stream:x.stream||""})); toast(`${WD_LONG[wd]} restored to the suggested plan`); }
     refreshActs(); await pushSettings(); renderPlan();
   });
   const tb=el.querySelector("table.plan-t tbody");
@@ -790,6 +864,7 @@ function renderLog(){
   const nowH = new Date().getHours();
   const rows = (day||blankDay(date)).hours;
   const tpl = planForDate(date);
+  const sess = sessionsForDay(date);
   const wdName = WD_LONG[d.getDay()];
   const adh = adherence(day);
   const now = isToday ? tpl[nowH] : null, next = isToday && nowH<23 ? tpl[nowH+1] : null;
@@ -826,7 +901,7 @@ function renderLog(){
         <option value="" ${!r.category?"selected":""}>Category…</option>
         ${CATS.map(c=>`<option ${r.category===c?"selected":""}>${c}</option>`).join("")}</select></td>
       <td class="rate"><div class="rating" role="group" aria-label="Rating at ${hrLabel(r.h)}">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${n}" aria-pressed="${r.rating===n}" ${locked?"disabled":""}>${n}</button>`).join("")}</div></td>
-      <td class="note"><textarea class="cell" id="n-${r.h}" rows="1" placeholder="${esc(tpl[r.h]?.focus?"Plan: "+tpl[r.h].focus:"What did you do?")}" ${locked?"disabled":""} aria-label="Notes at ${hrLabel(r.h)}">${esc(r.notes)}</textarea></td>
+      <td class="note">${sessionCard(sess[r.h],r.h,locked)}<textarea class="cell" id="n-${r.h}" rows="1" placeholder="${esc(tpl[r.h]?.focus?"Plan: "+tpl[r.h].focus:"What did you do?")}" ${locked?"disabled":""} aria-label="Notes at ${hrLabel(r.h)}">${esc(r.notes)}</textarea></td>
     </tr>`).join("")}
     </tbody>
   </table></div>`;
@@ -849,7 +924,8 @@ function renderLog(){
     const rowsNow=(getDay(date)||blankDay(date)).hours;
     S.plan={...(S.plan||{})}; for(let i=0;i<7;i++) if(!Array.isArray(S.plan[i])) S.plan[i]=planOf(i);
     S.plan[wd]=rowsNow.map((r,h)=>{ const a=r.activity?canon(r.activity):cur[h].activity;
-      return {activity:a, category:r.category||catFor(a)||cur[h].category, focus:same(a,cur[h].activity)?cur[h].focus:""}; });
+      const keep=same(a,cur[h].activity);
+      return {activity:a, category:r.category||catFor(a)||cur[h].category, focus:keep?cur[h].focus:"", stream:keep?cur[h].stream:(ACT_STREAM[String(a).toLowerCase()]||"")}; });
     refreshActs();
     toast(await pushSettings() ? `Saved as your ${wdName} plan` : `Saved as your ${wdName} plan on this device; it will sync later`);
     renderLog();
@@ -876,6 +952,16 @@ function renderLog(){
     } else if(e.target.id.startsWith("c-")){ r.category=e.target.value; tr.dataset.cat=r.category; scheduleSave(date); refreshStrip(); }
   });
   tbody.addEventListener("click", e=>{
+    const sb=e.target.closest("[data-sess]");
+    if(sb){
+      const h=+sb.closest("tr").dataset.h, r=ensureDay(date).hours[h], st=sb.dataset.sess;
+      if(r.session && r.session.st===st && r.session.i===+sb.dataset.i) delete r.session;
+      else r.session={s:sb.dataset.sid, i:+sb.dataset.i, st};
+      scheduleSave(date);
+      if(st==="done" && r.session) toast("Session done. The next one is queued");
+      if(st==="carry" && r.session) toast("Carried over. It'll be waiting at the next block");
+      renderLog(); return;
+    }
     const b=e.target.closest(".rating button"); if(!b) return;
     const tr=b.closest("tr"); const h=+tr.dataset.h; const r=ensureDay(date).hours[h]; const n=+b.dataset.r;
     r.rating = r.rating===n ? null : n;
@@ -917,7 +1003,7 @@ function hoursByPrio(dates){                     // {key: {plan, actual}} across
   return out;
 }
 function reviewText(date){
-  const day=getDay(date)||blankDay(date), s=summarizeDay(day), adh=adherence(day), p=planForDate(date);
+  const day=getDay(date)||blankDay(date), s=summarizeDay(day), adh=adherence(day), p=planForDate(date), sess=sessionsForDay(date);
   const d=parseYmd(date);
   const ws=weekStart(date), wdates=[]; for(const x=new Date(ws); x<=d; x.setDate(x.getDate()+1)) wdates.push(ymd(x));
   const today=hoursByPrio([date]), week=hoursByPrio(wdates);
@@ -941,10 +1027,14 @@ function reviewText(date){
   day.hours.forEach((r,h)=>{
     const pl=p[h]; if(!r.activity && !r.notes && !pl.activity) return;
     if(pl.activity==="Sleep" && (!r.activity || r.activity==="Sleep") && !r.notes) return;   // skip uneventful sleep
-    lines.push(`${hrLabel(h)} | ${pl.activity||"-"}${pl.focus?` (${clean(pl.focus)})`:""} | ${r.activity||"(not logged)"} | ${r.category||"-"} | ${r.rating||"-"} | ${clean(r.notes)||"-"}`);
+    const si=sess[h]; const sx=si&&si.i>=0?SYL_BY[si.sid].sessions[si.i]:null;
+    const planTxt = sx ? `${pl.activity}: session ${si.i+1} "${sx.t}" [${si.st==="done"?"DONE":si.st==="carry"?"CARRIED OVER":"not marked"}]` : `${pl.activity||"-"}${pl.focus?` (${clean(pl.focus)})`:""}`;
+    lines.push(`${hrLabel(h)} | ${planTxt} | ${r.activity||"(not logged)"} | ${r.category||"-"} | ${r.rating||"-"} | ${clean(r.notes)||"-"}`);
   });
   const sleepPlanned=p.filter(c=>c.activity==="Sleep").length;
   lines.push(`(Sleep hours that went to plan are left out. Planned sleep: ${sleepPlanned} h.)`);
+  lines.push(``);
+  lines.push(`SYLLABUS PROGRESS (sessions done / month-1 total): ${SYL.map(x=>`${x.short} ${doneSet(x.id).size}/${x.sessions.length}`).join(" · ")}`);
   lines.push(``);
   lines.push(`PRIORITY HOURS: today planned → actual | this week so far (from Monday) planned → actual`);
   PRIORITIES.forEach(g=>{ const t=today[g.key], w=week[g.key]; if(!t.plan && !t.actual && !w.plan && !w.actual) return;
@@ -954,7 +1044,7 @@ function reviewText(date){
   lines.push(`1. A straight verdict on the day (no flattery): what went well, what slipped, and the likely cause based on my notes.`);
   lines.push(`2. Whether my time matched my priorities today and this week, and where I'm drifting.`);
   lines.push(`3. The one change that would most improve tomorrow.`);
-  lines.push(`4. Two or three questions that test what I studied today (from my notes), so I practise explaining it.`);
+  lines.push(`4. Two or three questions that test the sessions I studied today (titles above, plus my notes), so I practise explaining them.`);
   lines.push(`5. One way to apply something I learned today, at work or to make money.`);
   return lines.join("\n");
 }

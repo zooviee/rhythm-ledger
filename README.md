@@ -31,6 +31,7 @@ Open the site, choose **Create your account**, and confirm the email Supabase se
 | File | What it is |
 |---|---|
 | `index.html` | The whole app: Daily Log, Summary, Dashboard, Archive |
+| `syllabus.js` | Month-1 study syllabus: one queue of 1-hour sessions per subject (recall · learn · do · output) |
 | `plan-default.js` | The suggested weekly timetable and priority groups (your edits in the Plan tab override it) |
 | `config.js` | Your Supabase URL and anon key |
 | `schema.sql` | Database tables and access rules |

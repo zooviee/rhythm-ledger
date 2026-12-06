@@ -12,7 +12,7 @@
 // because explaining what you learned is how you become articulate, not just informed.
 // You can edit everything in the app's Plan tab; your edits sync and replace these defaults.
 (function () {
-  const W = (a, f) => ({ activity: a, focus: f || "" });
+  const W = (a, f, st) => ({ activity: a, focus: f || "", stream: st || "" });   // st = syllabus queue (syllabus.js)
   const SLEEP = W("Sleep", "Phone out of the bedroom");
 
   const pay = {
@@ -23,11 +23,11 @@
     5: "Case study: one company's model and unit economics (Wise, Remitly, Flutterwave, Thunes, LemFi, Stripe). Write one page"
   };
   const build = {
-    1: W("Backend Engineering", "transfer-api-ts: next course chapter. Commit before 07:00"),
-    2: W("Data Engineering", "SQL & modelling: window functions, Postgres indexes/query plans, dbt models on transaction data"),
-    3: W("Backend Engineering", "transfer-api-ts: next chapter, or tests and OpenAPI docs"),
-    4: W("Data Engineering", "Pipelines: orchestration, data-quality tests, design a reconciliation pipeline end to end"),
-    5: W("Backend Engineering", "Ship it: refactor, update README with what you learned, push")
+    1: W("Backend Engineering", "Next Backend session (details below the hour in the Daily Log)", "backend"),
+    2: W("Data Engineering", "Next Data engineering session (details below the hour in the Daily Log)", "data"),
+    3: W("Backend Engineering", "Next Backend session (details below the hour in the Daily Log)", "backend"),
+    4: W("Data Engineering", "Next Data engineering session (details below the hour in the Daily Log)", "data"),
+    5: W("Backend Engineering", "Next Backend session (details below the hour in the Daily Log)", "backend")
   };
   const ai = {
     1: "ML foundations: one concept in depth (e.g. gradient boosting, class imbalance, evaluation metrics) and implement it",
@@ -38,9 +38,9 @@
   };
   const mid = {   // 10:00: job search most days, hands-on AI/ML on Tue/Thu
     1: W("Job Search & Interview Prep", "Applications: 2–3 tailored applications from your target list (mid-size and tier-1); log each one"),
-    2: W("AI/ML & Governance", "Hands-on: keep building the notebook/project from 09:00"),
-    3: W("Job Search & Interview Prep", "Interview prep: write 2 STAR stories + 1 technical drill (SQL, system design, payments case)"),
-    4: W("AI/ML & Governance", "Hands-on: keep building the notebook/project from 09:00"),
+    2: W("AI/ML & Governance", "Next ML lab session", "lab"),
+    3: W("Job Search & Interview Prep", "Next interview-prep session", "interview"),
+    4: W("AI/ML & Governance", "Next ML lab session", "lab"),
     5: W("Job Search & Interview Prep", "Networking: message 2 people at target firms; follow up on open applications")
   };
   const fs = {    // 15:00 financial services research
@@ -51,10 +51,10 @@
     5: "Publish: turn the week's notes into a LinkedIn post or short article"
   };
   const eve = {   // 19:00
-    1: W("General Knowledge", "One book or lecture: rotate philosophy → economics → history → health → politics weekly"),
-    2: W("General Knowledge", "Continue this week's book or lecture"),
-    3: W("General Knowledge", "Continue this week's book or lecture"),
-    4: W("General Knowledge", "Finish the week's book/lecture; explain its main idea aloud in 2 minutes"),
+    1: W("General Knowledge", "Next general-knowledge session", "gk"),
+    2: W("General Knowledge", "Next general-knowledge session", "gk"),
+    3: W("General Knowledge", "Next general-knowledge session", "gk"),
+    4: W("General Knowledge", "Next general-knowledge session", "gk"),
     5: W("Social Interaction", "Friday evening with people")
   };
 
@@ -64,17 +64,17 @@
     return [
       SLEEP, SLEEP, SLEEP, SLEEP,
       W("Prayer", "Prayer and scripture. Write today's top 3"),
-      W("Payments Infrastructure", pay[d]),
+      W("Payments Infrastructure", "Next Payments session", "pay"),
       build[d],
       W("Exercise", "Workout. Podcast on economics, philosophy or health"),
-      W("French", "Over breakfast: 30 min lesson, 20 min listening, 10 min speaking aloud"),
-      W("AI/ML & Governance", ai[d]),
+      W("French", "Next French session, over breakfast", "french"),
+      W("AI/ML & Governance", "Next AI/ML & governance session", "ai"),
       mid[d],
       W("Switch Hub Ops", "Peak work window: the day's priority ops/reporting task first"),
       W("Switch Hub Ops", "Team check-ins, escalations, messages"),
       W("Switch Hub Ops", "Close out: handovers, tomorrow's priorities, inbox zero"),
       W("Meals", "Lunch away from the desk + 10-minute walk"),
-      W("Financial Services Research", fs[d]),
+      (d <= 3 ? W("Financial Services Research", "Next research session", "fs") : W("Financial Services Research", fs[d])),
       W("Payments Infrastructure", "Apply it: use this morning's topic at work (fix a process, write a query, report or doc) and note the result"),
       W("Rest", "Off screens: walk, decompress"),
       W("Meals", "Dinner with people; call family or a friend"),
@@ -88,21 +88,21 @@
   const saturday = [
     SLEEP, SLEEP, SLEEP, SLEEP,
     W("Prayer", "Prayer and scripture"),
-    W("Payments Infrastructure", "2-hour deep dive on the week's weakest payments topic"),
+    W("Payments Infrastructure", "Next Payments session (catch-up if you carried any over)", "pay"),
     W("Payments Infrastructure", "Write a one-page explainer as if teaching a new hire (articulation practice)"),
     W("Exercise", "Long workout or run"),
     W("Meals", "Breakfast"),
-    W("French", "Conversation only: tutor or language exchange, no textbook"),
-    W("Job Search & Interview Prep", "Mock interview: record yourself answering 3 questions, then review"),
+    W("French", "Next French session (catch-up if behind)", "french"),
+    W("Job Search & Interview Prep", "Next interview-prep session", "interview"),
     W("Job Search & Interview Prep", "Networking: message 3 people at target firms; post one insight from the week on LinkedIn"),
     W("Meals", "Lunch"),
-    W("AI/ML & Governance", "Portfolio project: 2-hour build session"),
-    W("AI/ML & Governance", "Finish, push to GitHub, write the README"),
+    W("AI/ML & Governance", "Next ML lab session", "lab"),
+    W("AI/ML & Governance", "Next ML lab session", "lab"),
     W("Social Interaction", "Friends, family, community"),
     W("Social Interaction", ""),
     W("Financial Services Research", "Weekly synthesis memo: one page you could publish"),
     W("Meals", "Dinner"),
-    W("General Knowledge", "Book reading"),
+    W("General Knowledge", "Free reading: anything you enjoy"),
     W("Rest", "Free time"),
     W("Bible Study", "Bible study"),
     SLEEP, SLEEP
@@ -122,7 +122,7 @@
     W("Social Interaction", "Family and friends"),
     W("Social Interaction", ""),
     W("Rest", "Nap or genuine rest: recovery is part of the plan"),
-    W("General Knowledge", "Long-form: documentary, lecture or essay"),
+    W("General Knowledge", "Next general-knowledge session", "gk"),
     W("French", "Light immersion: a film, music or podcast in French"),
     W("Meals", "Dinner"),
     W("Job Search & Interview Prep", "Plan the week: applications, interviews, CV updates"),
