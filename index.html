@@ -315,7 +315,7 @@ const CUR_MONTH = () => monthOf(ymd(new Date()));
 
 const S = {
   sb:null, user:null, conn:"connecting", canWrite:true,
-  days:{}, archives:{}, template:null, plan:null, planDay:null, planSel:null, confirmPlanReset:false,
+  days:{}, archives:{}, template:null, plan:null, planDay:null, planSel:null, confirmPlanReset:false, planConfirm:null,
   date: ymd(new Date()), view:"log", month: CUR_MONTH(),
   loaded:false, rolled:false, unlocked:{}, confirmClear:false, pendingRender:false
 };
@@ -735,7 +735,8 @@ function renderPlan(){
           <td class="fc"><input class="cell" id="pf-${h}" value="${esc(c.focus)}" placeholder="What exactly to do in this hour" aria-label="${WD_LONG[wd]} ${hrLabel(h)} focus" autocomplete="off"></td>
         </tr>`).join("")}</tbody>
       </table></div>
-      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="mute" style="font-size:13px">Copy ${WD_LONG[wd]} to:</span>${order.filter(i=>i!==wd).map(i=>`<button class="btn" data-copyto="${i}">${WD[i]}</button>`).join("")}</div>
+      <div class="dayactions" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${S.planConfirm?`<span>${S.planConfirm.kind==="copy"?`Replace <b>${WD_LONG[S.planConfirm.to]}</b> with ${WD_LONG[wd]}'s plan?`:`Replace <b>${WD_LONG[wd]}</b> with the suggested ${WD_LONG[wd]} plan?`}</span><button class="btn primary" id="planDo">Replace</button><button class="btn" id="planCancel">Cancel</button>`
+        :`<label for="copyTo" class="mute" style="font-size:13px">Copy ${WD_LONG[wd]}'s plan onto</label><select class="btn" id="copyTo"><option value="">choose a day…</option>${order.filter(i=>i!==wd).map(i=>`<option value="${i}">${WD_LONG[i]}</option>`).join("")}</select><span style="flex:1"></span><button class="btn" id="restoreDay">Restore suggested ${WD_LONG[wd]}</button>`}</div>
     </div>
     <div class="panel">
       <header><h2>Hours per priority</h2><p class="note">Planned per week · logged this week so far</p></header>
@@ -750,10 +751,16 @@ function renderPlan(){
 
   const select=(i,h)=>{ S.planDay=i; S.planSel=h; renderPlan(); const t=$("#pa-"+h); if(t){ t.scrollIntoView({block:"center"}); t.focus(); } };
   el.querySelectorAll(".slot").forEach(b=>b.onclick=()=>select(+b.dataset.wd,+b.dataset.h));
-  el.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{ S.planDay=+b.dataset.day; S.planSel=null; renderPlan(); });
-  el.querySelectorAll("[data-copyto]").forEach(b=>b.onclick=async()=>{
-    const to=+b.dataset.copyto; S.plan={...(S.plan||{})}; for(let i=0;i<7;i++) if(!Array.isArray(S.plan[i])) S.plan[i]=planOf(i);
-    S.plan[to]=planOf(wd).map(c=>({...c})); await pushSettings(); renderPlan(); toast(`${WD_LONG[wd]} copied to ${WD_LONG[to]}`);
+  el.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>{ S.planDay=+b.dataset.day; S.planSel=null; S.planConfirm=null; renderPlan(); });
+  const fullPlan=()=>{ S.plan={...(S.plan||{})}; for(let i=0;i<7;i++) if(!Array.isArray(S.plan[i])) S.plan[i]=planOf(i); };
+  $("#copyTo") && ($("#copyTo").onchange=e=>{ if(e.target.value==="") return; S.planConfirm={kind:"copy", to:+e.target.value}; renderPlan(); });
+  $("#restoreDay") && ($("#restoreDay").onclick=()=>{ S.planConfirm={kind:"restore"}; renderPlan(); });
+  $("#planCancel") && ($("#planCancel").onclick=()=>{ S.planConfirm=null; renderPlan(); });
+  $("#planDo") && ($("#planDo").onclick=async()=>{
+    const c=S.planConfirm; S.planConfirm=null; fullPlan();
+    if(c.kind==="copy"){ S.plan[c.to]=planOf(wd).map(x=>({...x})); toast(`${WD_LONG[c.to]} now uses ${WD_LONG[wd]}'s plan`); }
+    else { S.plan[wd]=(DEFAULT_PLAN[wd]||[]).map(x=>({activity:x.activity, category:x.category||DEFAULT_CAT[x.activity]||"", focus:x.focus||""})); toast(`${WD_LONG[wd]} restored to the suggested plan`); }
+    refreshActs(); await pushSettings(); renderPlan();
   });
   const tb=el.querySelector("table.plan-t tbody");
   tb.addEventListener("change",e=>{
