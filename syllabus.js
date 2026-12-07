@@ -1,21 +1,22 @@
 // Rhythm Ledger: study syllabus, month 1.
-// Each subject is a queue of 1-hour sessions, done in order at your own pace.
+// Each subject is a queue of sessions, done in order at your own pace.
 // When a study block comes round, the Daily Log shows the next unfinished session.
 // Tick Done when finished, or Carry over to repeat it next block. Nothing is ever skipped.
 //
-// Every session is sized for one hour:
-//   5 min   Recall: what did the last session cover? From memory, no notes.
-//   30–35   Learn: the reading/video below (about 10–15 pages of dense text, or a 20–30 min video)
-//   15      Do: the practice task
-//   5–10    Output: say or write what you learned (this is what makes you articulate)
-// If a session runs long, stop at the hour, press Carry over and finish next time.
+// Technical subjects run in 2-hour blocks, one session per block:
+//   10 min  Recall: what did the last session cover? From memory, no notes.
+//   60      Learn: the reading/video below, slowly, with notes
+//   40      Do: the practice task
+//   10      Output: say or write what you learned (this is what makes you articulate)
+// French and general knowledge stay at 1 hour: recall 5 · learn 30–35 · do 15 · output 5–10.
+// If a session runs long, stop at the end of the block, press Carry over and finish next time.
 // All resources are free. Search the resource name if a link has moved.
 (function () {
   const s = (t, learn, task, out) => ({ t, learn, task, out: out || "3-sentence summary in your notes: what it is, why it matters, one example from your work." });
 
   window.RL_SYLLABUS = [
     {
-      id: "pay", name: "Payments infrastructure", short: "Payments",
+      id: "pay", hours: 2, name: "Payments infrastructure", short: "Payments",
       sessions: [
         s("How a cross-border payment really moves",
           "BIS CPMI report 'Correspondent banking' (2016): sections 1–2 (~12 pages). Note the roles: originator's bank, correspondent, intermediary, beneficiary's bank.",
@@ -95,7 +96,7 @@
       ]
     },
     {
-      id: "backend", name: "Backend engineering (Cross-Border Transfer API · Python/FastAPI)", short: "Backend",
+      id: "backend", hours: 2, name: "Backend engineering (Cross-Border Transfer API · Python/FastAPI)", short: "Backend",
       sessions: [
         s("Ch. 5 wrap-up: commit validations",
           "Re-read your Chapter 5 (Validations and transformations) write-up.",
@@ -142,7 +143,7 @@
       ]
     },
     {
-      id: "data", name: "Data engineering", short: "Data eng",
+      id: "data", hours: 2, name: "Data engineering", short: "Data eng",
       sessions: [
         s("Window functions",
           "PostgreSQL docs tutorial 'Window Functions' + Mode's SQL tutorial on window functions.",
@@ -172,7 +173,7 @@
       ]
     },
     {
-      id: "ai", name: "AI/ML & governance", short: "AI/ML",
+      id: "ai", hours: 2, name: "AI/ML & governance", short: "AI/ML",
       sessions: [
         s("Evaluation beyond accuracy",
           "Google Machine Learning Crash Course: the Classification module (thresholds, confusion matrix, precision/recall, ROC and AUC).",
@@ -238,7 +239,7 @@
       ]
     },
     {
-      id: "lab", name: "AI/ML project lab: remittance fraud model", short: "ML lab",
+      id: "lab", hours: 2, name: "AI/ML project lab: remittance fraud model", short: "ML lab",
       sessions: [
         s("Set up", "Kaggle: the PaySim synthetic mobile-money dataset page; read the column descriptions.",
           "Create a repo 'remittance-fraud-ml' (uv environment), load the data, inspect shape and types.", "First commit + a README stub with the goal."),
@@ -275,7 +276,7 @@
       ]
     },
     {
-      id: "interview", name: "Interview prep", short: "Interviews",
+      id: "interview", hours: 2, name: "Interview prep", short: "Interviews",
       sessions: [
         s("Story bank 1", "Any reputable guide to the STAR method (Situation, Task, Action, Result).",
           "Write 2 STAR stories: a reconciliation problem you solved; a compliance improvement you made.",
@@ -300,7 +301,7 @@
       ]
     },
     {
-      id: "french", name: "French (A1)", short: "French",
+      id: "french", hours: 1, name: "French (A1)", short: "French",
       sessions: (function () {
         const topics = [
           "Sounds, greetings, introducing yourself",
@@ -344,7 +345,7 @@
       })()
     },
     {
-      id: "fs", name: "Financial services research: cross-border payments to 2030", short: "FS research",
+      id: "fs", hours: 2, name: "Financial services research: cross-border payments to 2030", short: "FS research",
       sessions: [
         s("The G20 targets", "Financial Stability Board: the G20 Roadmap's 2027 targets for cross-border payments (cost, speed, access, transparency) and the executive summary of the latest progress report.",
           "Note where the Canada→Nigeria corridor stands against each target."),
@@ -373,7 +374,7 @@
       ]
     },
     {
-      id: "gk", name: "General knowledge", short: "General",
+      id: "gk", hours: 1, name: "General knowledge", short: "General",
       sessions: [
         s("Philosophy · Meditations, Books 1–2", "Marcus Aurelius, Meditations (George Long translation, free on Project Gutenberg): Books 1–2.",
           "Copy out 3 lines that hit hardest; write why.", "One idea you'll practise tomorrow."),

@@ -303,9 +303,9 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--surface-2);paddi
 </main>
 <datalist id="actList"></datalist>
 
-<script src="config.js?v=9"></script>
-<script src="plan-default.js?v=9"></script>
-<script src="syllabus.js?v=9"></script>
+<script src="config.js?v=10"></script>
+<script src="plan-default.js?v=10"></script>
+<script src="syllabus.js?v=10"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
@@ -323,6 +323,7 @@ const PLAN_ACTS = window.RL_PLAN_ACTIVITIES || {};
 Object.entries(PLAN_ACTS).forEach(([n,c])=>{ if(!ACTIVITIES.includes(n)){ ACTIVITIES.push(n); DEFAULT_CAT[n]=c; } });
 const PRIORITIES = window.RL_PRIORITIES || [];
 const DEFAULT_PLAN = window.RL_DEFAULT_PLAN || {};
+const PLAN_V = window.RL_PLAN_VERSION || 1;
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -382,8 +383,12 @@ function doneSet(sid){
 }
 function sessionsForDay(date){      // {h: {sid, i, st}} for every study hour of the day
   const p=planForDate(date), day=getDay(date), out={}, used={};
+  let run=null;                       // current multi-hour block {sid, start, len}
   p.forEach((c,h)=>{
-    const sid=c.stream; if(!sid) return;
+    const sid=c.stream; if(!sid){ run=null; return; }
+    const size=SYL_BY[sid]?.hours||1;
+    if(run && run.sid===sid && run.start===h-run.len && run.len<size){ run.len++; out[h]={...out[run.start], cont:true, start:run.start}; return; }
+    run={sid, start:h, len:1};
     const rec=day?.hours[h]?.session;
     if(rec && rec.s===sid){ out[h]={sid, i:rec.i, st:rec.st}; if(rec.st==="done") (used[sid]||=new Set()).add(rec.i); return; }
     const done=doneSet(sid), u=used[sid]||=new Set(), n=SYL_BY[sid].sessions.length;
@@ -392,17 +397,20 @@ function sessionsForDay(date){      // {h: {sid, i, st}} for every study hour of
   });
   return out;
 }
+const TIMING = {1:[["Recall","5 min"],["Learn","30–35 min"],["Do","15 min"],["Output","5–10 min"]], 2:[["Recall","10 min"],["Learn","60 min"],["Do","40 min"],["Output","10 min"]]};
 function sessionCard(info,h,locked){
   if(!info) return "";
   const st=SYL_BY[info.sid];
+  if(info.cont){ const x=info.i>=0?st.sessions[info.i]:null; return `<div class="sess cont">↳ ${esc(st.short)} block continues${x?`: ${esc(x.t)}`:""}</div>`; }
+  const tm=TIMING[st.hours||1]||TIMING[1];
   if(info.i<0) return `<div class="sess"><div class="sh"><b>${esc(st.short)}</b> · all ${st.sessions.length} sessions done. Next month's sessions are coming.</div></div>`;
   const x=st.sessions[info.i];
   const badge=info.st==="done"?`<span class="chip done">Done</span>`:info.st==="carry"?`<span class="chip carry">Carried over</span>`:"";
   return `<div class="sess" data-st="${info.st}" data-h="${h}">
     <div class="sh"><b>${esc(st.short)} ${info.i+1}/${st.sessions.length}</b> · ${esc(x.t)} ${badge}</div>
-    <details${info.st==="done"?"":" open"}><summary>What to do this hour</summary>
-      <dl><dt>Recall · 5 min</dt><dd>What did the last ${esc(st.short)} session cover? From memory.</dd>
-      <dt>Learn · 30–35 min</dt><dd>${esc(x.learn)}</dd><dt>Do · 15 min</dt><dd>${esc(x.task)}</dd><dt>Output · 5–10 min</dt><dd>${esc(x.out)}</dd></dl>
+    <details${info.st==="done"?"":" open"}><summary>What to do this ${st.hours===2?"2-hour block":"hour"}</summary>
+      <dl><dt>${tm[0][0]} · ${tm[0][1]}</dt><dd>What did the last ${esc(st.short)} session cover? From memory.</dd>
+      <dt>${tm[1][0]} · ${tm[1][1]}</dt><dd>${esc(x.learn)}</dd><dt>${tm[2][0]} · ${tm[2][1]}</dt><dd>${esc(x.task)}</dd><dt>${tm[3][0]} · ${tm[3][1]}</dt><dd>${esc(x.out)}</dd></dl>
     </details>
     ${locked?"":`<div class="sb"><button type="button" class="btn" data-sess="done" data-sid="${info.sid}" data-i="${info.i}" aria-pressed="${info.st==="done"}">✓ Done</button><button type="button" class="btn" data-sess="carry" data-sid="${info.sid}" data-i="${info.i}" aria-pressed="${info.st==="carry"}">↻ Carry over</button></div>`}
   </div>`;
@@ -571,12 +579,14 @@ function applySettings(v){
   S.template = Array.isArray(v?.hours) ? {hours:v.hours} : null;
   S.acts = Array.isArray(v?.activities) ? v.activities : null;
   S.plan = (v?.plan && typeof v.plan==="object") ? v.plan : null;
-  lsSet("settings",{hours:S.template?.hours||null, activities:S.acts, plan:S.plan});
+  S.planV = v?.planV || null;
+  lsSet("settings",{hours:S.template?.hours||null, activities:S.acts, plan:S.plan, planV:S.planV});
   refreshActs();
 }
 async function pushSettings(){
   needSettingsPush=false;
-  const payload={hours:S.template?.hours||null, activities:S.acts||null, plan:S.plan||null};
+  if(!S.plan) S.planV=PLAN_V;          // using the suggested timetable = up to date
+  const payload={hours:S.template?.hours||null, activities:S.acts||null, plan:S.plan||null, planV:S.planV||null};
   lsSet("settings",payload);
   if(!S.sb || !S.user || S.conn!=="ok"){ S.settingsDirty=true; lsSet("settingsDirty",true); return false; }
   const {error}=await S.sb.from("settings").upsert({user_id:S.user.id, template:payload, updated_at:new Date().toISOString()});
@@ -761,6 +771,17 @@ function renderActivities(){
 }
 
 /* ---- Plan (weekly timetable) ---- */
+const planOutdated = () => !!S.plan && (S.planV||1) < PLAN_V;
+function planUpdateBanner(){
+  if(!planOutdated()) return "";
+  return `<div class="banner" id="planUpd"><span><b>New timetable available:</b> deep work in 2-hour blocks (one session per block), three subjects a day. Your saved timetable still uses 1-hour slots.</span><button class="btn primary" data-planupd="use">Switch to the new timetable</button><button class="btn" data-planupd="keep">Keep mine</button></div>`;
+}
+document.addEventListener("click", async e=>{
+  const b=e.target.closest("[data-planupd]"); if(!b) return;
+  if(b.dataset.planupd==="use"){ S.plan=null; S.planV=PLAN_V; toast("Switched to the new 2-hour-block timetable"); }
+  else { S.planV=PLAN_V; toast("Kept your timetable. You can restore the suggested one any time from the Plan tab"); }
+  refreshActs(); await pushSettings(); render();
+});
 let planSaveT;
 function editPlan(wd, h, patch){
   S.plan={...(S.plan||{})}; for(let i=0;i<7;i++) if(!Array.isArray(S.plan[i])) S.plan[i]=planOf(i);
@@ -785,6 +806,7 @@ function renderPlan(){
     <span class="confirm">${S.confirmPlanReset?`<span class="mute">Replace your whole timetable with the suggested one?</span><button class="btn" id="planResetYes">Replace</button><button class="btn" id="planResetNo">Cancel</button>`:`<button class="btn" id="planReset">Restore suggested plan</button>`}</span>
   </div>
   <p class="mute" style="max-width:75ch;margin:0 0 14px">Tap any hour to edit it. The Daily Log shows this plan next to each hour, and <b>Prefill from plan</b> fills a day from it. Changes sync to your other devices.</p>
+  ${planUpdateBanner()}
   <div class="weekgrid"><table>
     <thead><tr><th style="width:52px"></th>${order.map(i=>`<th class="${i===todayWd?"cur":""}">${WD[i]}</th>`).join("")}</tr></thead>
     <tbody>${Array.from({length:24},(_,h)=>`<tr><td class="h">${pad(h)}</td>${order.map((i,k)=>{ const c=week[k][h]; const prev=h>0?week[k][h-1]:null; const cont=prev && same(prev.activity,c.activity);
@@ -792,9 +814,9 @@ function renderPlan(){
   </table></div>
   <div class="planstack">
     <div class="panel" id="sylPanel">
-      <header><h2>Syllabus · month 1</h2><p class="note">Each hour: recall 5 min · learn 30–35 · do 15 · output 5–10. Work through each queue at your own pace.</p></header>
+      <header><h2>Syllabus · month 1</h2><p class="note">Technical subjects: one session per 2-hour block (recall 10 · learn 60 · do 40 · output 10). French and general knowledge: 1-hour sessions. Work through each queue at your own pace.</p></header>
       <div class="sylgrid">${SYL.map(x=>{ const done=doneSet(x.id), n=x.sessions.length; let nx=0; while(nx<n && done.has(nx)) nx++;
-        return `<details class="syl"><summary><span class="sn">${esc(x.name)}</span><span class="meter"><i style="width:${done.size/n*100}%"></i></span><span class="sc">${done.size}/${n}</span></summary>
+        return `<details class="syl"><summary><span class="sn">${esc(x.name)} <span class="mute" style="font-weight:400">· ${x.hours||1} h sessions</span></span><span class="meter"><i style="width:${done.size/n*100}%"></i></span><span class="sc">${done.size}/${n}</span></summary>
           <p class="mute" style="margin:6px 0">${nx<n?`Next: <b>${esc(x.sessions[nx].t)}</b>`:"All done"}</p>
           <ol>${x.sessions.map((y,i)=>`<li class="${done.has(i)?"done":""}"><b>${esc(y.t)}</b><br><span class="mute">${esc(y.learn)}</span></li>`).join("")}</ol></details>`; }).join("")}</div>
     </div>
@@ -879,6 +901,7 @@ function renderLog(){
     ${isToday?"":`<button class="btn" id="toToday">Today</button>`}
   </div>
   ${S.archives[m] ? `<div class="banner"><span>${esc(monthName(m))} is archived. ${S.unlocked[m]?"Edits will update the archive summary.":"It's read-only so the monthly record stays fixed."}</span><button class="btn" id="unlock">${S.unlocked[m]?"Lock again":"Unlock to edit"}</button></div>`:""}
+  ${planUpdateBanner()}
   ${now&&now.activity?`<div class="nowcard"><span class="eyebrow">Now · ${hrLabel(nowH)}</span><b>${esc(now.activity)}</b>${now.focus?`<span>${esc(now.focus)}</span>`:""}${next&&next.activity?`<span class="mute">Next at ${hrLabel(nowH+1)}: ${esc(next.activity)}</span>`:""}</div>`:""}
   <div class="daystrip">
     ${CATS.map(c=>`<div class="mini" data-cat="${c}"><span class="eyebrow">${c}</span><b>${s.cats[c]} h</b></div>`).join("")}
@@ -1028,7 +1051,7 @@ function reviewText(date){
     const pl=p[h]; if(!r.activity && !r.notes && !pl.activity) return;
     if(pl.activity==="Sleep" && (!r.activity || r.activity==="Sleep") && !r.notes) return;   // skip uneventful sleep
     const si=sess[h]; const sx=si&&si.i>=0?SYL_BY[si.sid].sessions[si.i]:null;
-    const planTxt = sx ? `${pl.activity}: session ${si.i+1} "${sx.t}" [${si.st==="done"?"DONE":si.st==="carry"?"CARRIED OVER":"not marked"}]` : `${pl.activity||"-"}${pl.focus?` (${clean(pl.focus)})`:""}`;
+    const planTxt = sx ? (si.cont ? `${pl.activity}: (block continues)` : `${pl.activity}: session ${si.i+1} "${sx.t}" (${SYL_BY[si.sid].hours||1} h) [${si.st==="done"?"DONE":si.st==="carry"?"CARRIED OVER":"not marked"}]`) : `${pl.activity||"-"}${pl.focus?` (${clean(pl.focus)})`:""}`;
     lines.push(`${hrLabel(h)} | ${planTxt} | ${r.activity||"(not logged)"} | ${r.category||"-"} | ${r.rating||"-"} | ${clean(r.notes)||"-"}`);
   });
   const sleepPlanned=p.filter(c=>c.activity==="Sleep").length;
