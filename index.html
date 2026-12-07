@@ -303,9 +303,9 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--surface-2);paddi
 </main>
 <datalist id="actList"></datalist>
 
-<script src="config.js?v=11"></script>
-<script src="plan-default.js?v=11"></script>
-<script src="syllabus.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="plan-default.js?v=12"></script>
+<script src="syllabus.js?v=12"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
@@ -774,7 +774,7 @@ function renderActivities(){
 const planOutdated = () => !!S.plan && (S.planV||1) < PLAN_V;
 function planUpdateBanner(){
   if(!planOutdated()) return "";
-  return `<div class="banner" id="planUpd"><span><b>New timetable available:</b> deep work in 2-hour blocks (one session per block), three subjects a day. Your saved timetable still uses 1-hour slots.</span><button class="btn primary" data-planupd="use">Switch to the new timetable</button><button class="btn" data-planupd="keep">Keep mine</button></div>`;
+  return `<div class="banner" id="planUpd"><span><b>New timetable available:</b> deep work in 2-hour blocks (one session per block), three subjects a day. Your saved timetable is an older version (latest: 2-hour blocks and three interview-prep blocks a week).</span><button class="btn primary" data-planupd="use">Switch to the new timetable</button><button class="btn" data-planupd="keep">Keep mine</button></div>`;
 }
 document.addEventListener("click", async e=>{
   const b=e.target.closest("[data-planupd]"); if(!b) return;
