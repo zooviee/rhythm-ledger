@@ -21,7 +21,7 @@
   const B = (a, st, f) => [W(a, f || "2-hour block: next session (details in the Daily Log)", st), W(a, "Same block, continued", st)];
   const blockA = { 1: B("Payments Infrastructure", "pay"), 2: B("Data Engineering", "data"), 3: B("Payments Infrastructure", "pay"), 4: B("Data Engineering", "data"), 5: B("Payments Infrastructure", "pay") };
   const blockB = { 1: B("AI/ML & Governance", "ai"), 2: B("AI/ML & Governance", "lab", "2-hour block: next ML lab session"), 3: B("Job Search & Interview Prep", "interview"), 4: B("AI/ML & Governance", "ai"), 5: B("AI/ML & Governance", "ai") };
-  const blockC = { 1: B("Backend Engineering", "backend"), 2: B("Financial Services Research", "fs"), 3: B("Backend Engineering", "backend"), 4: B("Job Search & Interview Prep", "interview"), 5: B("Backend Engineering", "backend") };
+  const blockC = { 1: B("Backend Engineering", "backend"), 2: B("Financial Services Research", "fs"), 3: B("Backend Engineering", "backend"), 4: B("Job Search & Interview Prep", "interview"), 5: B("Data Engineering", "data") };
   const eve = {   // 19:00, 1 hour
     1: W("Job Search & Interview Prep", "Apply: one tailored application to a target posting (Scotiabank, TD, CIBC, EQ), using your requirements matrix; log it"),
     2: W("General Knowledge", "Next general-knowledge session", "gk"),
@@ -96,7 +96,7 @@
     SLEEP, SLEEP
   ];
 
-  window.RL_PLAN_VERSION = 3;   // bump when the suggested timetable changes shape
+  window.RL_PLAN_VERSION = 4;   // bump when the suggested timetable changes shape
   window.RL_DEFAULT_PLAN = {
     0: sunday,
     1: weekday(1), 2: weekday(2), 3: weekday(3), 4: weekday(4), 5: weekday(5),
