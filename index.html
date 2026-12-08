@@ -192,6 +192,9 @@ table.plan-t td.fc{width:45%}
 .syl ol{margin:6px 0 10px;padding-left:22px;display:grid;gap:6px;font-size:13px;max-width:90ch}
 .syl li.done b{text-decoration:line-through;color:var(--muted)}
 @media (max-width:560px){.sess dl{grid-template-columns:minmax(0,1fr)}.syl summary{grid-template-columns:minmax(0,1fr) 60px 40px}}
+.planfocus{display:block;font-size:12px;color:var(--muted);margin:0 0 4px 2px;line-height:1.4}
+textarea.cell.notes{border-color:var(--line);background:var(--surface)}
+textarea.cell.notes::placeholder{color:var(--muted);opacity:.7;font-style:italic}
 .modal{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--fg) 45%,transparent);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .modal .box{background:var(--surface);border-radius:12px;max-width:720px;width:100%;max-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:18px}
 .modal textarea{width:100%;min-height:240px;height:100%;font:12px/1.5 var(--f-mono);color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:10px;resize:none}
@@ -303,9 +306,9 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--surface-2);paddi
 </main>
 <datalist id="actList"></datalist>
 
-<script src="config.js?v=13"></script>
-<script src="plan-default.js?v=13"></script>
-<script src="syllabus.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="plan-default.js?v=14"></script>
+<script src="syllabus.js?v=14"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
@@ -924,7 +927,7 @@ function renderLog(){
         <option value="" ${!r.category?"selected":""}>Category…</option>
         ${CATS.map(c=>`<option ${r.category===c?"selected":""}>${c}</option>`).join("")}</select></td>
       <td class="rate"><div class="rating" role="group" aria-label="Rating at ${hrLabel(r.h)}">${[1,2,3,4,5].map(n=>`<button type="button" data-r="${n}" aria-pressed="${r.rating===n}" ${locked?"disabled":""}>${n}</button>`).join("")}</div></td>
-      <td class="note">${sessionCard(sess[r.h],r.h,locked)}<textarea class="cell" id="n-${r.h}" rows="1" placeholder="${esc(tpl[r.h]?.focus?"Plan: "+tpl[r.h].focus:"What did you do?")}" ${locked?"disabled":""} aria-label="Notes at ${hrLabel(r.h)}">${esc(r.notes)}</textarea></td>
+      <td class="note">${sessionCard(sess[r.h],r.h,locked)}${!sess[r.h]&&tpl[r.h]?.focus?`<span class="planfocus">Plan: ${esc(tpl[r.h].focus)}</span>`:""}<textarea class="cell notes" id="n-${r.h}" rows="2" placeholder="${sess[r.h]&&!sess[r.h].cont?"Your notes: what you learned, where you stopped, what's next":"Your notes: what you actually did"}" ${locked?"disabled":""} aria-label="Notes at ${hrLabel(r.h)}">${esc(r.notes)}</textarea></td>
     </tr>`).join("")}
     </tbody>
   </table></div>`;
