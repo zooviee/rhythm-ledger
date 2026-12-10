@@ -1,4 +1,4 @@
-// Rhythm Ledger: study syllabus, month 1.
+// Rhythm Ledger: study syllabus, months 1–2 (each subject is paced to take about 8 weeks).
 // Each subject is a queue of sessions, done in order at your own pace.
 // When a study block comes round, the Daily Log shows the next unfinished session.
 // Tick Done when finished, or Carry over to repeat it next block. Nothing is ever skipped.
@@ -89,7 +89,7 @@
         s("Case study: Remitly",
           "Remitly's latest annual report (10-K): Item 1, Business (~15 pages).",
           "Compare with Wise: customers, corridors, pricing, marketing spend."),
-        s("Month 1 synthesis",
+        s("Synthesis",
           "Skim your notes from sessions 1–23.",
           "Write one page: 'How a CAD→NGN payment moves end to end, and where it can fail.'",
           "Tidy it into something you could post or hand to a new hire.")
@@ -251,7 +251,7 @@
         s("Agents with controls",
           "Anthropic engineering blog: 'Building effective agents'.",
           "Sketch an alert-triage agent: tools, what it may and may not do, human approval points, audit trail for the regulator."),
-        s("Month 1 synthesis",
+        s("Synthesis",
           "Skim sessions 1–19.",
           "Write one page: 'AI for compliance and risk at an MSB: 5 uses, 5 risks, 5 controls, who governs it.'",
           "Make it post-ready.")
@@ -394,10 +394,10 @@
           "Reflexive verbs: your daily routine",
           "The past tense (passé composé) with avoir",
           "The passé composé with être",
-          "Month 1 review"
+          "Review: everything so far"
         ];
         return topics.map((t, i) => {
-          const review = /^Review|Month 1 review/.test(t);
+          const review = /^Review/.test(t);
           return s(t,
             review
               ? `Re-do your weakest exercises from the last sessions, then listen to Coffee Break French Season 1, lesson ${i + 1} (free podcast).`
@@ -474,4 +474,27 @@
       ]
     }
   ];
+
+  // Pace for two months: heavy sessions are split into two lighter parts.
+  // part 1 = learn + start the task; part 2 = finish the material + the task + the output.
+  // `map` translates progress recorded before the split (old session number → new one).
+  function splitInTwo(stream, which) {
+    const out = [], map = [];
+    stream.sessions.forEach((x, i) => {
+      map.push(out.length);
+      if (which && !which.includes(i)) { out.push(x); return; }
+      out.push({ t: x.t + " (part 1)", learn: x.learn,
+        task: "Start: " + x.task + " Get as far as you can in the time.",
+        out: "Write where you stopped and what's left for part 2.", part: 1 });
+      out.push({ t: x.t + " (part 2)", learn: "Finish anything left of: " + x.learn + " Re-read your part-1 notes first.",
+        task: "Finish: " + x.task, out: x.out, part: 2 });
+    });
+    stream.sessions = out; stream.rev = 2; stream.map = map;
+  }
+  const byId = Object.fromEntries(window.RL_SYLLABUS.map(x => [x.id, x]));
+  splitInTwo(byId.backend);
+  splitInTwo(byId.data);
+  splitInTwo(byId.french);
+  splitInTwo(byId.interview, [0, 2, 3, 6, 7, 9, 11, 15]);   // the heaviest 8: decode JDs, story banks, modelling, pipeline design, AML DS, fraud case, mock
+
 })();

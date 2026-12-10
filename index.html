@@ -306,9 +306,9 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--surface-2);paddi
 </main>
 <datalist id="actList"></datalist>
 
-<script src="config.js?v=15"></script>
-<script src="plan-default.js?v=15"></script>
-<script src="syllabus.js?v=15"></script>
+<script src="config.js?v=16"></script>
+<script src="plan-default.js?v=16"></script>
+<script src="syllabus.js?v=16"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
@@ -380,9 +380,17 @@ function streamOf(wd,h,c){
   return ACT_STREAM[String(c?.activity||"").trim().toLowerCase()]||"";
 }
 function usedStreams(){ const u=new Set(); for(let wd=0;wd<7;wd++) planOf(wd).forEach(c=>{ if(c.stream) u.add(c.stream); }); return u; }   // subjects in your current timetable
+function recIndex(rec){             // session index for a saved record, translating records made before a stream was split
+  const st=SYL_BY[rec.s]; if(!st) return {i:rec.i, both:false};
+  if((rec.r||1)>=(st.rev||1) || !st.map) return {i:rec.i, both:false};
+  const i=st.map[rec.i]; if(i==null) return {i:rec.i, both:false};
+  return {i, both: !!(st.sessions[i] && st.sessions[i].part===1)};
+}
 function doneSet(sid){
   const set=new Set();
-  for(const d of Object.values(S.days)) for(const r of d.hours) if(r.session && r.session.s===sid && r.session.st==="done") set.add(r.session.i);
+  for(const d of Object.values(S.days)) for(const r of d.hours) if(r.session && r.session.s===sid && r.session.st==="done"){
+    const x=recIndex(r.session); set.add(x.i); if(x.both) set.add(x.i+1);    // an old "done" covers both new parts
+  }
   return set;
 }
 function sessionsForDay(date){      // {h: {sid, i, st}} for every study hour of the day
@@ -394,7 +402,7 @@ function sessionsForDay(date){      // {h: {sid, i, st}} for every study hour of
     if(run && run.sid===sid && run.start===h-run.len && run.len<size){ run.len++; out[h]={...out[run.start], cont:true, start:run.start}; return; }
     run={sid, start:h, len:1};
     const rec=day?.hours[h]?.session;
-    if(rec && rec.s===sid){ out[h]={sid, i:rec.i, st:rec.st}; if(rec.st==="done") (used[sid]||=new Set()).add(rec.i); return; }
+    if(rec && rec.s===sid){ const ri=recIndex(rec).i; out[h]={sid, i:ri, st:rec.st}; if(rec.st==="done") (used[sid]||=new Set()).add(ri); return; }
     const done=doneSet(sid), u=used[sid]||=new Set(), n=SYL_BY[sid].sessions.length;
     let i=0; while(i<n && (done.has(i)||u.has(i))) i++;
     if(i<n){ out[h]={sid, i, st:""}; u.add(i); } else out[h]={sid, i:-1, st:""};
@@ -818,7 +826,7 @@ function renderPlan(){
   </table></div>
   <div class="planstack">
     <div class="panel" id="sylPanel">
-      <header><h2>Syllabus · month 1</h2><p class="note">Technical subjects: one session per 2-hour block (recall 10 · learn 60 · do 40 · output 10). French and general knowledge: 1-hour sessions. Work through each queue at your own pace.</p></header>
+      <header><h2>Syllabus · months 1–2</h2><p class="note">Technical subjects: one session per 2-hour block (recall 10 · learn 60 · do 40 · output 10). French and general knowledge: 1-hour sessions. Work through each queue at your own pace.</p></header>
       <div class="sylgrid">${SYL.filter(x=>usedStreams().has(x.id)).map(x=>{ const done=doneSet(x.id), n=x.sessions.length; let nx=0; while(nx<n && done.has(nx)) nx++;
         return `<details class="syl"><summary><span class="sn">${esc(x.name)} <span class="mute" style="font-weight:400">· ${x.hours||1} h sessions</span></span><span class="meter"><i style="width:${done.size/n*100}%"></i></span><span class="sc">${done.size}/${n}</span></summary>
           <p class="mute" style="margin:6px 0">${nx<n?`Next: <b>${esc(x.sessions[nx].t)}</b>`:"All done"}</p>
@@ -982,8 +990,8 @@ function renderLog(){
     const sb=e.target.closest("[data-sess]");
     if(sb){
       const h=+sb.closest("tr").dataset.h, r=ensureDay(date).hours[h], st=sb.dataset.sess;
-      if(r.session && r.session.st===st && r.session.i===+sb.dataset.i) delete r.session;
-      else r.session={s:sb.dataset.sid, i:+sb.dataset.i, st};
+      if(r.session && r.session.st===st && recIndex(r.session).i===+sb.dataset.i) delete r.session;
+      else r.session={s:sb.dataset.sid, i:+sb.dataset.i, st, r:SYL_BY[sb.dataset.sid]?.rev||1};
       scheduleSave(date);
       if(st==="done" && r.session) toast("Session done. The next one is queued");
       if(st==="carry" && r.session) toast("Carried over. It'll be waiting at the next block");
@@ -1061,7 +1069,7 @@ function reviewText(date){
   const sleepPlanned=p.filter(c=>c.activity==="Sleep").length;
   lines.push(`(Sleep hours that went to plan are left out. Planned sleep: ${sleepPlanned} h.)`);
   lines.push(``);
-  lines.push(`SYLLABUS PROGRESS (sessions done / month-1 total): ${SYL.filter(x=>usedStreams().has(x.id)).map(x=>`${x.short} ${doneSet(x.id).size}/${x.sessions.length}`).join(" · ")}`);
+  lines.push(`SYLLABUS PROGRESS (sessions done / total for months 1–2): ${SYL.filter(x=>usedStreams().has(x.id)).map(x=>`${x.short} ${doneSet(x.id).size}/${x.sessions.length}`).join(" · ")}`);
   lines.push(``);
   lines.push(`PRIORITY HOURS: today planned → actual | this week so far (from Monday) planned → actual`);
   PRIORITIES.forEach(g=>{ const t=today[g.key], w=week[g.key]; if(!t.plan && !t.actual && !w.plan && !w.actual) return;
