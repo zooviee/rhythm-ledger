@@ -475,26 +475,207 @@
     }
   ];
 
-  // Pace for two months: heavy sessions are split into two lighter parts.
-  // part 1 = learn + start the task; part 2 = finish the material + the task + the output.
+  // Pace for two months: heavy sessions are split by hand into two halves, each with its own
+  // reading and its own task, sized to fit its block without rushing.
   // `map` translates progress recorded before the split (old session number → new one).
-  function splitInTwo(stream, which) {
+  const P = (sub, learn, task, out) => ({ sub, learn, task, out });
+  function split(stream, table) {
     const out = [], map = [];
     stream.sessions.forEach((x, i) => {
       map.push(out.length);
-      if (which && !which.includes(i)) { out.push(x); return; }
-      out.push({ t: x.t + " (part 1)", learn: x.learn,
-        task: "Start: " + x.task + " Get as far as you can in the time.",
-        out: "Write where you stopped and what's left for part 2.", part: 1 });
-      out.push({ t: x.t + " (part 2)", learn: "Finish anything left of: " + x.learn + " Re-read your part-1 notes first.",
-        task: "Finish: " + x.task, out: x.out, part: 2 });
+      const parts = table[i];
+      if (!parts) { out.push(x); return; }
+      parts.forEach((pt, k) => out.push({
+        t: `${x.t} · part ${k + 1}: ${pt.sub}`,
+        learn: pt.learn,
+        task: pt.task,
+        out: pt.out || (k === 0 ? "Note what you finished and anything unclear, for part 2." : x.out),
+        part: k + 1
+      }));
     });
     stream.sessions = out; stream.rev = 2; stream.map = map;
   }
   const byId = Object.fromEntries(window.RL_SYLLABUS.map(x => [x.id, x]));
-  splitInTwo(byId.backend);
-  splitInTwo(byId.data);
-  splitInTwo(byId.french);
-  splitInTwo(byId.interview, [0, 2, 3, 6, 7, 9, 11, 15]);   // the heaviest 8: decode JDs, story banks, modelling, pipeline design, AML DS, fraud case, mock
+
+  split(byId.backend, {
+    0: [P("check what you changed", "Re-read your Chapter 5 write-up (validations and transformations).",
+          "Run git diff on the uncommitted model changes. For each validation, write what it protects against. Test every endpoint once with valid and once with invalid input in the Swagger UI."),
+        P("fix and commit", "Pydantic docs: field validators. Skim only the parts you used.",
+          "Fix anything that failed. Commit on feature/validations-chapter5 and merge to main.")],
+    1: [P("see the layers", "Course chapter 6: the controllers / services / repositories section, first half only.",
+          "Draw today's transfers flow (router → store) and mark each piece of code as HTTP, business logic, or data access.",
+          "One paragraph: what belongs in each layer, in your words."),
+        P("refactor transfers", "Course chapter 6: the rest of the controllers / services / repositories section.",
+          "On feature/chapter6, create transfers/service.py and transfers/repository.py and move the logic out of the router. Every endpoint must behave the same.")],
+    2: [P("customers", "Your transfers refactor from last session.",
+          "Apply the same layering to customers. Run every customer endpoint."),
+        P("FX rates and staff", "FastAPI docs: 'Bigger Applications – Multiple Files'.",
+          "Apply it to fx_rates and staff. Run every endpoint.")],
+    3: [P("request ID", "Course chapter 6: the middlewares and request-context section; FastAPI docs: Middleware.",
+          "Add a middleware that puts an X-Request-ID header on every response."),
+        P("timing and logging", "FastAPI docs: using the Request object and request.state.",
+          "Extend it to time each request and log method, path, status, duration and request ID. Merge.",
+          "Write the Chapter 6 documentation from your notes.")],
+    4: [P("resources and methods", "Course chapter 7 (REST API design): the sections on resources and HTTP methods.",
+          "List every endpoint; check each one's resource name and HTTP method against what you read."),
+        P("status codes", "Course chapter 7: the section on status codes and responses.",
+          "Check each endpoint's status codes (201 on create, 404, 409, 422…). Finish the list of what breaks the rules.")],
+    5: [P("fix the audit", "Course chapter 7: second half (pagination, filtering, errors).",
+          "Fix the naming, method and status-code findings from your audit."),
+        P("pagination and filters", "FastAPI docs: Query parameters.",
+          "Add limit/offset pagination and status/date filters to GET /transfers, plus one consistent error format. Merge.",
+          "Write the Chapter 7 documentation.")],
+    6: [P("run Postgres", "Course chapter 8, first part; Docker docs for the official postgres image.",
+          "Run Postgres in Docker, connect with psql, create a test table and insert a row."),
+        P("design the schema", "PostgreSQL docs: numeric, timestamptz and constraints (why money is never a float).",
+          "Design on paper: customers, transfers, transfer_status_history, fx_rates, with types, keys and constraints. Then: uv add sqlalchemy psycopg alembic.")],
+    7: [P("models", "SQLAlchemy 2.0 ORM Quick Start.",
+          "Write the SQLAlchemy models for your four tables."),
+        P("first migration", "Alembic tutorial, up to the first migration.",
+          "Initialise Alembic, autogenerate the first migration, apply it, and check the tables in psql.")],
+    8: [P("customers on Postgres", "Course chapter 8, remaining part; FastAPI docs on SQL databases (a session per request).",
+          "Create the database-session dependency and rewrite the customers repository on Postgres."),
+        P("transfers and FX on Postgres", "Your customers repository from part 1.",
+          "Rewrite the transfers and fx_rates repositories; run every endpoint; merge.",
+          "Write the Chapter 8 documentation.")],
+    9: [P("row locks", "Your 'Database Locks Explained' notes; PostgreSQL docs on transaction isolation.",
+          "Use SELECT … FOR UPDATE when changing a transfer's status. Test it with two terminals updating the same transfer."),
+        P("idempotency", "Stripe's engineering post on idempotency keys.",
+          "Add an Idempotency-Key header to POST /transfers: store the key with the response, and return the same transfer on a retry.")],
+    10: [P("measure first", "Course chapter 9 (caching), first half.",
+          "Time GET /fx-rates 20 times with a small script and record the baseline."),
+         P("in-memory cache", "Your baseline numbers.",
+          "Add a 60-second in-memory cache to GET /fx-rates, measure again, and note the trade-off (stale rates).")],
+    11: [P("Redis basics", "Course chapter 9, second half; Redis docs: the cache-aside pattern.",
+          "Run Redis in Docker and read and write a key from Python (redis-py)."),
+         P("cache-aside", "Your notes from part 1.",
+          "Move the FX cache to Redis with cache-aside and delete the key when a rate is updated. Merge.",
+          "Write the Chapter 9 documentation.")]
+  });
+
+  split(byId.data, {
+    0: [P("running totals", "PostgreSQL docs tutorial: 'Window Functions'.",
+          "On payout data: running daily volume per corridor with SUM() OVER."),
+        P("ranking and change", "Mode's SQL tutorial on window functions (RANK, LAG).",
+          "Rank the top senders each month; show day-over-day change per corridor with LAG.")],
+    1: [P("how indexes work", "use-the-index-luke.com, chapter 1 (anatomy of an index).",
+          "List the columns your reconciliation queries filter and join on."),
+        P("reading query plans", "use-the-index-luke.com: the EXPLAIN introduction.",
+          "Run EXPLAIN ANALYZE on your slowest reconciliation query, add one index, and compare.")],
+    2: [P("set it up", "dbt docs: Snapshots (what they are; timestamp vs check strategy).",
+          "Write a snapshot config for transaction status."),
+        P("see the history", "dbt docs: snapshot meta-fields (dbt_valid_from / dbt_valid_to).",
+          "Run the snapshot, change a status, run it again, and query the history of one transfer.")],
+    3: [P("Jinja basics", "dbt docs: Jinja and the basics of templating.",
+          "Replace one hard-coded list in a model with a Jinja loop."),
+        P("a real macro", "dbt docs: macros.",
+          "Write a to_cad(amount, currency) macro using a rates table and use it in one model.")],
+    4: [P("make it incremental", "dbt docs: incremental models (is_incremental, unique_key).",
+          "Convert a large transactions model to incremental on updated_at."),
+        P("check it's right", "dbt docs: incremental strategies (merge vs append).",
+          "Run a full refresh and an incremental run; confirm the row counts match.")],
+    5: [P("concepts", "Apache Airflow docs: 'Fundamental concepts' (DAGs, tasks, operators, scheduling).",
+          "Draw the DAG on paper: extract → dbt run → dbt test → reconciliation report → alert."),
+        P("write the DAG", "Apache Airflow docs: the tutorial.",
+          "Write the DAG file for your drawing. Running it is optional; reading it should make sense.")],
+    6: [P("tests", "dbt docs: data tests (generic and singular).",
+          "Add unique, not_null and accepted_values tests on status, plus a singular test that amounts are positive."),
+        P("freshness and contracts", "dbt docs: source freshness; one article on data contracts.",
+          "Add a freshness check for partner settlement files and a test that catches a duplicate file load.")],
+    7: [P("set up and load", "Apache Spark docs: 'Quick Start'; sign up for Databricks Free Edition.",
+          "Load a transactions CSV into a DataFrame; check the schema and row count."),
+        P("aggregate", "PySpark DataFrame guide: groupBy and agg.",
+          "Compute daily volume and failure rate per corridor.")],
+    8: [P("MERGE", "Delta Lake docs: ACID transactions and MERGE.",
+          "Create a Delta table and MERGE a daily partner file into it (inserts and updates)."),
+        P("time travel", "Delta Lake docs: time travel and DESCRIBE HISTORY.",
+          "Compare today's version with yesterday's and read the table history.")],
+    9: [P("layout", "Databricks docs: Unity Catalog overview (metastore, catalogs, schemas, tables).",
+          "Design the catalog and schema layout for payments data."),
+        P("access and lineage", "Databricks docs: Unity Catalog privileges and lineage.",
+          "Design grants that hide PII columns from analysts (views or column masks); set up what the free edition allows and write up the rest.")],
+    10: [P("load and query", "Google BigQuery docs: the free sandbox and loading data.",
+          "Load a transactions table and run 3 queries, noting bytes scanned for each."),
+         P("partition and cluster", "BigQuery docs: partitioned and clustered tables.",
+          "Partition by date and cluster by corridor, rerun the 3 queries and compare.")],
+    11: [P("first workflow", "GitHub Actions quickstart.",
+          "Create a workflow that runs on pull requests and installs dbt-duckdb."),
+         P("dbt in CI", "dbt docs on running dbt in continuous integration.",
+          "Run dbt build in the workflow; break a test on purpose and watch it block the pull request.")],
+    12: [P("grain and design", "Kimball Group's free 'Dimensional Modeling Techniques': grain, facts, dimensions.",
+          "Decide the grain and draw the star schema: fact_transfers with customer, corridor, partner and date dimensions."),
+         P("build it", "Kimball pages on slowly changing dimensions (type 2) + your dbt snapshot.",
+          "Build fact_transfers and dim_customer in dbt; document grain and keys.")],
+    13: [P("outline", "Skim your notes from sessions 1–13.",
+          "Outline the design: sources, models, tests, alerts, owners."),
+         P("write it up", "Your outline.",
+          "Write the one-page design for automated CAD/NGN reconciliation.",
+          "Make it portfolio-ready (call the employer ATS Pay): Spark/Delta or BigQuery, dbt, CI, governance.")]
+  });
+
+  // French: part 1 = the grammar point (read + write); part 2 = listening + speaking.
+  {
+    const fr = byId.french, table = {};
+    fr.sessions.forEach((x, i) => {
+      const topic = x.t, review = /^Review/.test(topic), lesson = i + 1, last = i === fr.sessions.length - 1;
+      table[i] = review ? [
+        P("rework", "Your sentences and Anki cards from the last few sessions.",
+          "Redo the exercises you got wrong; write 5 new sentences using everything so far and check them with a translator.",
+          "Read your sentences aloud twice."),
+        P("listen and speak", `Coffee Break French, Season 1, lesson ${lesson} (~20 min).`,
+          last ? "Record a 2-minute talk in French about yourself and your job. Keep it to compare next month."
+               : "Say 1 minute aloud about your day using everything so far; record it.",
+          "Note 3 words or sounds you want to fix.")
+      ] : [
+        P("grammar", `Lawless French (lawlessfrench.com): the lesson on "${topic.split(";")[0]}" (~15 min).`,
+          "Write 5 sentences about your own life using it; add 10 new words to your Anki deck.",
+          "Read your sentences aloud twice: slowly, then naturally."),
+        P("listen and speak", `Coffee Break French, Season 1, lesson ${lesson} (~20 min).`,
+          "Write 3 more sentences on the same point, then say all 8 aloud without reading.",
+          "Note 3 words or sounds you want to fix.")
+      ];
+    });
+    split(fr, table);
+  }
+
+  split(byId.interview, {
+    0: [P("data roles", "In 'titles-skills', read: Scotiabank Data Engineer, Tangerine Data Engineer, CIBC Data Engineering & Analytics, Scotiabank Data Scientist AML/ATF, TD Data Scientist II.",
+          "Start the requirements matrix with these five: each skill × role, marked with your evidence (strong / partial / gap)."),
+        P("fraud and payments roles", "Read: Scotiabank Data Scientist Customer Insights, EQ Bank Analyst Fraud, Scotiabank Payments BA/QA, CIBC Business Systems Analyst.",
+          "Complete the matrix with these four.",
+          "Write your top 5 gaps and top 5 strengths.")],
+    2: [P("two stories", "Any reputable STAR-method guide.",
+          "Write 2 STAR stories with numbers: the reconciliation platform you built; the FINTRAC/EFTR reporting you own."),
+        P("one story + recordings", "Your two stories, read aloud once.",
+          "Write a third: a report or pipeline that changed a decision. Record all three, each under 2 minutes.")],
+    3: [P("escalation and leadership", "The CIBC BSA and EQ Fraud postings (escalations, cross-functional influence).",
+          "Write 2 stories: a production escalation you resolved; leading people in your ops manager move."),
+        P("influence and failure", "The values pages of Scotiabank, TD, CIBC and EQ Bank.",
+          "Write 2 more: influencing without authority; a mistake and what you changed. Map all 7 stories to the four banks' values.")],
+    6: [P("conceptual and logical", "Kimball Group's 'Dimensional Modeling Techniques': facts, dimensions, grain.",
+          "Model remittance data conceptually, then logically: the transactions fact and its dimensions."),
+        P("physical + history", "Kimball pages on slowly changing dimensions.",
+          "Make it physical (types, keys) with SCD type 2 on customer.",
+          "Explain the model and its trade-offs in 5 minutes, recorded.")],
+    7: [P("the platforms", "Databricks docs: lakehouse and Unity Catalog overviews; Google BigQuery overview.",
+          "Make a two-column table: each pipeline component on Azure + Databricks vs on GCP + BigQuery."),
+        P("answer the question", "Your table and your dbt/Airflow notes.",
+          "Answer aloud on a whiteboard: 'Ingest daily partner settlement files, reconcile them, publish to reporting.' Cover ELT vs ETL, idempotency, backfills, tests, orchestration and alerting. Record it.")],
+    9: [P("anomaly detection", "scikit-learn docs: novelty and outlier detection (Isolation Forest, LOF).",
+          "Run Isolation Forest on your fraud-lab data and note what it flags."),
+        P("typologies and answers", "One FINTRAC operational alert on a typology (e.g. human trafficking).",
+          "Prepare answers: supervised vs unsupervised for AML; features for that typology; validating with few labels; how risk appetite shapes thresholds.",
+          "Prepare a 5-minute walkthrough of your fraud lab as an AML model.")],
+    11: [P("diagnose", "Canadian Anti-Fraud Centre: current fraud types.",
+          "Case: 'Card-not-present and account-takeover fraud doubled this quarter in a digital bank.' Diagnose likely causes and choose the metrics you'd track."),
+         P("controls and business case", "Your diagnosis from part 1.",
+          "Propose controls, weigh customer friction, and size the business case.",
+          "Present it in 5 minutes as if to an Associate Director.")],
+    15: [P("prepare", "Pick one target posting and your matrix.",
+          "Choose 2 behavioural, 1 SQL and 1 role-specific question plus 3 questions for them; rehearse your intro twice."),
+         P("run the mock", "Your prep from part 1.",
+          "Run the 45-minute mock on video: intro, the 4 questions, your questions.",
+          "Score yourself against the matrix and write 3 fixes.")]
+  });
 
 })();
