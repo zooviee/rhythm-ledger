@@ -306,9 +306,9 @@ code{font-family:var(--f-mono);font-size:.92em;background:var(--surface-2);paddi
 </main>
 <datalist id="actList"></datalist>
 
-<script src="config.js?v=14"></script>
-<script src="plan-default.js?v=14"></script>
-<script src="syllabus.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="plan-default.js?v=15"></script>
+<script src="syllabus.js?v=15"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 (() => {
@@ -379,6 +379,7 @@ function streamOf(wd,h,c){
   if(d && same(d.activity,c?.activity)) return d.stream||"";
   return ACT_STREAM[String(c?.activity||"").trim().toLowerCase()]||"";
 }
+function usedStreams(){ const u=new Set(); for(let wd=0;wd<7;wd++) planOf(wd).forEach(c=>{ if(c.stream) u.add(c.stream); }); return u; }   // subjects in your current timetable
 function doneSet(sid){
   const set=new Set();
   for(const d of Object.values(S.days)) for(const r of d.hours) if(r.session && r.session.s===sid && r.session.st==="done") set.add(r.session.i);
@@ -777,7 +778,7 @@ function renderActivities(){
 const planOutdated = () => !!S.plan && (S.planV||1) < PLAN_V;
 function planUpdateBanner(){
   if(!planOutdated()) return "";
-  return `<div class="banner" id="planUpd"><span><b>New timetable available:</b> deep work in 2-hour blocks (one session per block), three subjects a day. Your saved timetable is an older version (latest: 2-hour blocks and three interview-prep blocks a week).</span><button class="btn primary" data-planupd="use">Switch to the new timetable</button><button class="btn" data-planupd="keep">Keep mine</button></div>`;
+  return `<div class="banner" id="planUpd"><span><b>New timetable available.</b> Your saved timetable is an older version. The latest groups the week by theme: payments + AI/ML Mon–Wed, data + backend Thu–Sun, a Thursday catch-up buffer, no general knowledge.</span><button class="btn primary" data-planupd="use">Switch to the new timetable</button><button class="btn" data-planupd="keep">Keep mine</button></div>`;
 }
 document.addEventListener("click", async e=>{
   const b=e.target.closest("[data-planupd]"); if(!b) return;
@@ -818,7 +819,7 @@ function renderPlan(){
   <div class="planstack">
     <div class="panel" id="sylPanel">
       <header><h2>Syllabus · month 1</h2><p class="note">Technical subjects: one session per 2-hour block (recall 10 · learn 60 · do 40 · output 10). French and general knowledge: 1-hour sessions. Work through each queue at your own pace.</p></header>
-      <div class="sylgrid">${SYL.map(x=>{ const done=doneSet(x.id), n=x.sessions.length; let nx=0; while(nx<n && done.has(nx)) nx++;
+      <div class="sylgrid">${SYL.filter(x=>usedStreams().has(x.id)).map(x=>{ const done=doneSet(x.id), n=x.sessions.length; let nx=0; while(nx<n && done.has(nx)) nx++;
         return `<details class="syl"><summary><span class="sn">${esc(x.name)} <span class="mute" style="font-weight:400">· ${x.hours||1} h sessions</span></span><span class="meter"><i style="width:${done.size/n*100}%"></i></span><span class="sc">${done.size}/${n}</span></summary>
           <p class="mute" style="margin:6px 0">${nx<n?`Next: <b>${esc(x.sessions[nx].t)}</b>`:"All done"}</p>
           <ol>${x.sessions.map((y,i)=>`<li class="${done.has(i)?"done":""}"><b>${esc(y.t)}</b><br><span class="mute">${esc(y.learn)}</span></li>`).join("")}</ol></details>`; }).join("")}</div>
@@ -1060,7 +1061,7 @@ function reviewText(date){
   const sleepPlanned=p.filter(c=>c.activity==="Sleep").length;
   lines.push(`(Sleep hours that went to plan are left out. Planned sleep: ${sleepPlanned} h.)`);
   lines.push(``);
-  lines.push(`SYLLABUS PROGRESS (sessions done / month-1 total): ${SYL.map(x=>`${x.short} ${doneSet(x.id).size}/${x.sessions.length}`).join(" · ")}`);
+  lines.push(`SYLLABUS PROGRESS (sessions done / month-1 total): ${SYL.filter(x=>usedStreams().has(x.id)).map(x=>`${x.short} ${doneSet(x.id).size}/${x.sessions.length}`).join(" · ")}`);
   lines.push(``);
   lines.push(`PRIORITY HOURS: today planned → actual | this week so far (from Monday) planned → actual`);
   PRIORITIES.forEach(g=>{ const t=today[g.key], w=week[g.key]; if(!t.plan && !t.actual && !w.plan && !w.actual) return;

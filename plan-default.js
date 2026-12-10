@@ -19,14 +19,24 @@
   // Each weekday covers three subjects in depth instead of six in a rush.
   // French and general knowledge stay at 1 hour: short daily practice suits them.
   const B = (a, st, f) => [W(a, f || "2-hour block: next session (details in the Daily Log)", st), W(a, "Same block, continued", st)];
-  const blockA = { 1: B("Payments Infrastructure", "pay"), 2: B("Data Engineering", "data"), 3: B("Payments Infrastructure", "pay"), 4: B("Data Engineering", "data"), 5: B("Payments Infrastructure", "pay") };
-  const blockB = { 1: B("AI/ML & Governance", "ai"), 2: B("AI/ML & Governance", "lab", "2-hour block: next ML lab session"), 3: B("Job Search & Interview Prep", "interview"), 4: B("AI/ML & Governance", "ai"), 5: B("AI/ML & Governance", "ai") };
-  const blockC = { 1: B("Backend Engineering", "backend"), 2: B("Financial Services Research", "fs"), 3: B("Backend Engineering", "backend"), 4: B("Job Search & Interview Prep", "interview"), 5: B("Data Engineering", "data") };
+  // Two themes a week, fewer switches a day:
+  //   Mon–Wed: payments infrastructure + AI/ML (compliance, governance, fraud, risk)
+  //   Thu–Sun: data engineering + backend engineering
+  // Interview prep keeps three blocks; Thursday afternoon is a catch-up buffer.
+  const blockA = { 1: B("Payments Infrastructure", "pay"), 2: B("Payments Infrastructure", "pay"), 3: B("Payments Infrastructure", "pay"), 4: B("Data Engineering", "data"), 5: B("Data Engineering", "data") };
+  const blockB = { 1: B("AI/ML & Governance", "ai"), 2: B("AI/ML & Governance", "lab", "2-hour block: next ML lab session"), 3: B("AI/ML & Governance", "ai"), 4: B("Backend Engineering", "backend"), 5: B("Backend Engineering", "backend") };
+  const blockC = {
+    1: B("Job Search & Interview Prep", "interview"),
+    2: B("Financial Services Research", "fs"),
+    3: B("Job Search & Interview Prep", "interview"),
+    4: [W("Rest", "Buffer: finish anything carried over this week, or rest. No new material"), W("Rest", "")],
+    5: B("Job Search & Interview Prep", "interview")
+  };
   const eve = {   // 19:00, 1 hour
     1: W("Job Search & Interview Prep", "Apply: one tailored application to a target posting (Scotiabank, TD, CIBC, EQ), using your requirements matrix; log it"),
-    2: W("General Knowledge", "Next general-knowledge session", "gk"),
+    2: W("Rest", "Free time"),
     3: W("Job Search & Interview Prep", "Networking: message 2 people in the teams behind your target postings; follow up on open applications"),
-    4: W("General Knowledge", "Next general-knowledge session", "gk"),
+    4: W("Rest", "Free time"),
     5: W("Social Interaction", "Friday evening with people")
   };
 
@@ -56,19 +66,20 @@
   const saturday = [
     SLEEP, SLEEP, SLEEP, SLEEP,
     W("Prayer", "Prayer and scripture"),
-    ...B("Payments Infrastructure", "pay", "2-hour block: next Payments session (catch-up if you carried any over)"),
+    ...B("Data Engineering", "data", "2-hour block: next Data engineering session"),
     W("Exercise", "Long workout or run"),
     W("Meals", "Breakfast"),
     W("French", "Next French session (catch-up if behind)", "french"),
-    ...B("Job Search & Interview Prep", "interview", "2-hour block: next interview-prep session"),
+    ...B("Backend Engineering", "backend", "2-hour block: next Backend session"),
     W("Meals", "Lunch"),
-    ...B("AI/ML & Governance", "lab", "2-hour block: next ML lab session"),
     W("Social Interaction", "Friends, family, community"),
     W("Social Interaction", ""),
-    W("Financial Services Research", "Weekly memo: one page from this week's research, post-ready"),
+    W("Rest", "Free afternoon"),
+    W("Rest", ""),
+    W("Rest", ""),
     W("Meals", "Dinner"),
-    W("General Knowledge", "Free reading: anything you enjoy"),
     W("Rest", "Free time"),
+    W("Rest", ""),
     W("Bible Study", "Bible study"),
     SLEEP, SLEEP
   ];
@@ -85,9 +96,8 @@
     W("Church", ""),
     W("Meals", "Lunch"),
     W("Social Interaction", "Family and friends"),
-    W("Social Interaction", ""),
-    W("Rest", "Nap or genuine rest: recovery is part of the plan"),
-    W("General Knowledge", "Next general-knowledge session", "gk"),
+    W("Rest", "Nap or genuine rest"),
+    ...B("Data Engineering", "data", "2-hour block: next Data engineering session"),
     W("French", "Light immersion: a film, music or podcast in French"),
     W("Meals", "Dinner"),
     W("Job Search & Interview Prep", "Plan the week: applications, interviews, CV updates"),
@@ -96,7 +106,7 @@
     SLEEP, SLEEP
   ];
 
-  window.RL_PLAN_VERSION = 4;   // bump when the suggested timetable changes shape
+  window.RL_PLAN_VERSION = 5;   // bump when the suggested timetable changes shape
   window.RL_DEFAULT_PLAN = {
     0: sunday,
     1: weekday(1), 2: weekday(2), 3: weekday(3), 4: weekday(4), 5: weekday(5),
